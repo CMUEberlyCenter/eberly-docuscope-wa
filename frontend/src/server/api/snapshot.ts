@@ -1,5 +1,4 @@
 import { AccessDeniedReason } from '#/lib/AccessDeniedReason';
-import { getAnalysis } from '#components/ReviewContext/createReviewDataContext';
 import { userLanguage } from '#lib/languageCode';
 import { AbortError, ForbiddenError, GatewayError } from '#lib/ProblemDetails';
 import {
@@ -18,6 +17,13 @@ import { getExpectationByIndex, isEnabled } from '#lib/WritingTask';
 import { doChat, reviewData } from '../data/chat';
 import { findSnapshotById, updateSnapshotReviewsById } from '../data/mongo';
 import { doOnTopic } from '../data/ontopic';
+
+function getAnalysis<T extends Analysis>(
+  analyses: Analysis[] | undefined,
+  tool: ReviewTool
+): OptionalReviewData<T> {
+  return analyses?.find((a) => a.tool === tool) as OptionalReviewData<T>;
+}
 
 export async function getExpectation(
   id: string,

@@ -7,21 +7,21 @@ import { useData } from "vike-react/useData";
 import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import { Data } from "../+data";
-import { useSnapshotContext } from "../SnapshotContext";
+import { useReviewToolContext } from "#components/ReviewNavigation/ReviewToolContextProvider.tsx";
 
 export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
   const { routeParams, urlPathname } = usePageContext();
-  const [, setSnapshotContext] = useSnapshotContext();
+  const [, setReviewToolContext] = useReviewToolContext();
   const { task, tool_config } = useData<Data>();
   const id = routeParams.id as string;
   const match = urlPathname.match(/\/snapshot\/[^/]+\/big_picture\/([^/]+)/);
   const activeTool = (match?.at(1) as BigPictureTool) ?? null;
   const onSelect = (key: BigPictureTool) => {
     if (key === activeTool) {
-      setSnapshotContext({ big_picture: null });
+      setReviewToolContext({ big_picture: null });
       navigate(`/snapshot/${id}/big_picture`);
     } else {
-      setSnapshotContext({ big_picture: key });
+      setReviewToolContext({ big_picture: key });
       navigate(`/snapshot/${id}/big_picture/${key}`);
     }
   };

@@ -4,6 +4,9 @@ import { Nav, NavProps } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 export type ToolCategory = "big_picture" | "fine_tuning";
+export const isToolCategory = (value: unknown): value is ToolCategory => {
+  return value === "big_picture" || value === "fine_tuning";
+};
 
 export const ReviewToolCategoryNav: FC<NavProps> = ({
   onSelect,

@@ -3,7 +3,18 @@ import {
   type ProfessionalToneOutput,
 } from "#/lib/ReviewResponse";
 import Icon from "#assets/icons/professional_tone_icon.svg?react";
-import { type FC, type HTMLProps, useCallback, useId, useState } from "react";
+import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
+import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
+import {
+  createContext,
+  type FC,
+  type HTMLProps,
+  use,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import {
   Accordion,
   type AccordionProps,
@@ -15,18 +26,35 @@ import {
   AccordionSelectCallback,
 } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
+import { navigate } from "vike/client/router";
 import {
   ReviewToolCard,
   useReviewDispatch,
 } from "../ReviewContext/ReviewContext";
-import { createReviewDataContext } from "../ReviewContext/createReviewDataContext";
+import {
+  ReviewDataContext,
+  ReviewFetch,
+  useReview,
+} from "../ReviewContext/createReviewDataContext";
 import { ToolButton } from "../ToolButton/ToolButton";
 
-export const {
-  ReviewDataProvider: ProfessionalToneReviewProvider,
-  useReviewDataContext: useProfessionalToneReview,
-  ReviewDataContext: ProfessionalToneContext,
-} = createReviewDataContext<ProfessionalToneData>("professional_tone");
+export const ProfessionalToneContext = createContext<
+  ReviewDataContext<ProfessionalToneData>
+>({ review: null, pending: false });
+export const ProfessionalToneReviewProvider: FC<{
+  children: React.ReactNode;
+  fetchFunction: ReviewFetch<ProfessionalToneData>;
+}> = ({ children, fetchFunction }) => {
+  const { review, pending, taggedDocument, mutation } =
+    useReview<ProfessionalToneData>("professional_tone", fetchFunction);
+  return (
+    <ProfessionalToneContext
+      value={{ review, pending, taggedDocument, mutation }}
+    >
+      {children}
+    </ProfessionalToneContext>
+  );
+};
 
 /** Button component for selecting the Professional Tone tool. */
 export const ProfessionalToneButton: FC<ButtonProps> = (props) => {
@@ -95,8 +123,14 @@ const SentenceToneIssues: FC<
 
 /** Professional Tone review tool component. */
 export const ProfessionalTone: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const { review, pending } = useProfessionalToneReview();
+  const { review, pending, taggedDocument, mutation } = use(
+    ProfessionalToneContext
+  );
+  const mutate = mutation?.mutate;
+  const [document] = useFileText();
+  const [{ task: writing_task }] = useWritingTask();
   const { t } = useTranslation("review");
+  const dispatch = useReviewDispatch();
   const [current, setCurrent] = useState<AccordionEventKey>(null);
   const onSelect: AccordionSelectCallback = useCallback(
     (eventKey: AccordionEventKey) => {
@@ -104,6 +138,24 @@ export const ProfessionalTone: FC<HTMLProps<HTMLDivElement>> = (props) => {
     },
     []
   );
+  useEffect(() => {
+    if (taggedDocument) {
+      dispatch({ type: "update", sentences: taggedDocument });
+    }
+  }, [taggedDocument, dispatch]);
+  useEffect(() => {
+    if (document) {
+      mutate?.({ document, writing_task });
+    } else {
+      navigate("..");
+    }
+    return () => {
+      if (mutate) {
+        dispatch({ type: "unset" });
+        dispatch({ type: "remove" });
+      }
+    };
+  }, [document, mutate, writing_task, dispatch]);
 
   return (
     <ReviewToolCard

@@ -19,12 +19,7 @@ export const BasicReviewPrompts: ReviewPrompt[] = [
 ];
 
 export type ReviewTool =
-  | ReviewPrompt
-  | 'sentence_density'
-  | 'term_matrix'
-  | 'ontopic'
-  | 'docuscope';
-
+  ReviewPrompt | 'sentence_density' | 'term_matrix' | 'ontopic' | 'docuscope';
 
 /** Assessment of whether the input text meets the expectations. */
 export type ExpectationsOutput = {

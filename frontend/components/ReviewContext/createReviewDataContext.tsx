@@ -1,61 +1,74 @@
-import { userLanguage } from "#/lib/languageCode";
-import { Analysis, OptionalReviewData, ReviewTool } from "#/lib/ReviewResponse";
+import { ErrorDetails } from "#/lib/ProblemDetails.ts";
+import {
+  Analysis,
+  ErrorDataError,
+  isErrorData,
+  OptionalReviewData,
+  ReviewTool,
+} from "#/lib/ReviewResponse";
 import { WritingTask } from "#/lib/WritingTask";
 import { useMutation } from "@tanstack/react-query";
-import {
-  createContext,
-  FC,
-  ReactNode,
-  use,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  useTransition,
-} from "react";
+import { useState } from "react";
 import { usePageContext } from "vike-react/usePageContext";
-import { checkReviewResponse } from "../ErrorHandler/ErrorHandler";
-import { useFileText } from "../FileUpload/FileTextContext";
-import { useWritingTask } from "../WritingTaskContext/WritingTaskContext";
 import { onGrade } from "./createReviewDataContext.telefunc";
 import { useReviewDispatch } from "./ReviewContext";
 
-function useReview<T extends Analysis>(tool: ReviewTool) {
-  const [document] = useFileText();
-  const [{ task: writing_task }] = useWritingTask();
+export type ReviewFetch<T extends Analysis> = (args: {
+  document: string;
+  /** The ID of the writing task */
+  writing_task?: string;
+}) => Promise<{ input?: string; analysis: T } | { error: ErrorDetails }>;
+
+export function useReview<T extends Analysis>(
+  tool: ReviewTool,
+  fetchFunction: ReviewFetch<T>
+) {
+  const [taggedDocument, setTaggedDocument] = useState<string>("");
   const [review, setReview] = useState<OptionalReviewData<T>>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
   const dispatch = useReviewDispatch();
   const { ltik } = usePageContext();
 
   const mutation = useMutation({
-    mutationFn: async (data: {
+    mutationFn: async ({
+      document,
+      writing_task,
+    }: {
       document: string;
-      writing_task: Optional<WritingTask>;
+      writing_task?: Optional<WritingTask>;
     }) => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort("canceling previous request");
-      }
-      abortControllerRef.current = new AbortController();
+      setTaggedDocument("");
+      setReview(null);
       dispatch({ type: "unset" }); // probably not needed, but just in case
       dispatch({ type: "remove" }); // fix for #225 - second import not refreshing view.
-      const response = await fetch(`/api/v2/review/${tool}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept-Language": userLanguage(data.writing_task),
-        },
-        body: JSON.stringify(data),
-        signal: abortControllerRef.current?.signal,
+      if (!document) {
+        throw new Error("No document to review");
+      }
+      const result = await fetchFunction({
+        document,
+        writing_task: writing_task?.info.id,
       });
-      checkReviewResponse(response);
-      return response.json();
+      if (!result) {
+        throw new Error("No review data returned");
+      }
+      if (isErrorData(result)) {
+        throw new ErrorDataError(result);
+      }
+      const { input, analysis } = result as { input: string; analysis: T };
+      return { input, analysis, writing_task };
     },
-    onSuccess: ({ input, data }: { input: string; data: T }) => {
+    onSuccess: ({
+      input,
+      analysis,
+      writing_task,
+    }: {
+      input: string;
+      analysis: T;
+      writing_task?: Optional<WritingTask>;
+    }) => {
       dispatch({ type: "unset" });
-      dispatch({ type: "update", sentences: input });
+      setTaggedDocument(input);
       // check if isErrorData? - should be handled in component
-      setReview(data);
+      setReview(analysis);
       if (ltik) {
         onGrade(ltik, 1.0, {
           tool,
@@ -68,83 +81,23 @@ function useReview<T extends Analysis>(tool: ReviewTool) {
       }
     },
     onError: (error) => {
+      dispatch({ type: "unset" });
       setReview({ tool, error });
       console.error(`Error fetching ${tool} review:`, error);
     },
-    onSettled: () => {
-      abortControllerRef.current = null;
-    },
   });
 
-  const [pending, startTransition] = useTransition();
-  const triggerMutation = useEffectEvent(
-    (document: string, writing_task: Optional<WritingTask>) => {
-      mutation.mutate({ document, writing_task });
-    }
-  );
-
-  // When the document or writing task changes, fetch a new review
-  useEffect(() => {
-    if (!document) return;
-    startTransition(() => {
-      triggerMutation(document, writing_task);
-    });
-    return () => {
-      abortControllerRef.current?.abort();
-      abortControllerRef.current = null;
-    };
-  }, [document, writing_task]);
-  useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort();
-      abortControllerRef.current = null;
-    };
-  }, []);
   return {
+    taggedDocument,
     review,
     mutation,
-    setReview,
-    pending: mutation.isPending || pending,
+    pending: mutation.isPending,
   };
 }
 
 export type ReviewDataContext<T extends Analysis> = {
   review: OptionalReviewData<T>;
   pending: boolean;
+  taggedDocument?: string;
+  mutation?: ReturnType<typeof useReview<T>>["mutation"];
 };
-export type SnapshotProviderProps = {
-  children: ReactNode;
-  snapshotId: string;
-  analyses?: Analysis[];
-};
-
-export function getAnalysis<T extends Analysis>(
-  analyses: Analysis[] | undefined,
-  tool: ReviewTool
-): OptionalReviewData<T> {
-  return analyses?.find((a) => a.tool === tool) as OptionalReviewData<T>;
-}
-
-export function createReviewDataContext<T extends Analysis>(tool: ReviewTool) {
-  const Context = createContext<ReviewDataContext<T> | null>(null);
-  const useReviewDataContext = () => {
-    const ctx = use(Context);
-    if (!ctx) {
-      throw new Error(
-        "useReviewContext must be used within a ReviewProvider or SnapshotProvider"
-      );
-    }
-    return ctx;
-  };
-
-  const ReviewDataProvider: FC<{ children: ReactNode }> = ({ children }) => {
-    const { review, pending } = useReview<T>(tool);
-    return <Context value={{ review, pending }}>{children}</Context>;
-  };
-
-  return {
-    ReviewDataProvider,
-    useReviewDataContext,
-    ReviewDataContext: Context,
-  };
-}

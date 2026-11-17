@@ -29,15 +29,22 @@ async function convertNotes(key: NotesPrompt, data: NotesRequest) {
     provider,
     // session,
   } = getContext<TelefuncContext>();
-  if ((key === 'notes_to_bullets' && !settings?.notes2bullets) || (key === 'notes_to_prose' && !settings?.notes2prose)) {
+  if (
+    (key === 'notes_to_bullets' && !settings?.notes2bullets) ||
+    (key === 'notes_to_prose' && !settings?.notes2prose)
+  ) {
     throw Abort();
   }
   if (!auth?.user && !ltik) {
     return {
-      error: errorToProblemDetails(new ForbiddenError('User not authenticated.'), 'unauthorized', {
-        tool: 'draft',
-        phase: 'myprose',
-      }),
+      error: errorToProblemDetails(
+        new ForbiddenError('User not authenticated.'),
+        'unauthorized',
+        {
+          tool: 'draft',
+          phase: 'myprose',
+        }
+      ),
     };
   }
   if (!notes || notes.trim() === '') {

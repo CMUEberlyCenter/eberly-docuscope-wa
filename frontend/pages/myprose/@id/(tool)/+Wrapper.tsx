@@ -2,7 +2,7 @@ import { ImportProvider } from "#components/FileUpload/ImportProvider";
 import type { FC, ReactNode } from "react";
 import { usePageContext } from "vike-react/usePageContext";
 
-const Layout: FC<{ children: ReactNode }> = ({ children }) => {
+export const Wrapper: FC<{ children: ReactNode }> = ({ children }) => {
   const pageContext = usePageContext();
   return (
     <ImportProvider
@@ -14,4 +14,3 @@ const Layout: FC<{ children: ReactNode }> = ({ children }) => {
     </ImportProvider>
   );
 };
-export default Layout;

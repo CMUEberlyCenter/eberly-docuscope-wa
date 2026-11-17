@@ -3,8 +3,18 @@ import {
   LinesOfArgumentsData,
 } from "#/lib/ReviewResponse";
 import Icon from "#assets/icons/list_arguments_icon.svg?react";
+import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
+import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import classNames from "classnames";
-import { type FC, type HTMLProps, useEffect, useId, useState } from "react";
+import {
+  createContext,
+  type FC,
+  type HTMLProps,
+  use,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import {
   Accordion,
   type AccordionProps,
@@ -16,19 +26,36 @@ import type {
   AccordionSelectCallback,
 } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
+import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import {
   ReviewToolCard,
   useReviewDispatch,
 } from "../ReviewContext/ReviewContext";
-import { createReviewDataContext } from "../ReviewContext/createReviewDataContext";
+import {
+  ReviewDataContext,
+  ReviewFetch,
+  useReview,
+} from "../ReviewContext/createReviewDataContext";
 import { ToolButton } from "../ToolButton/ToolButton";
 
-export const {
-  ReviewDataProvider: LinesOfArgumentsReviewProvider,
-  useReviewDataContext: useLinesOfArgumentsReview,
-  ReviewDataContext: LinesOfArgumentsContext,
-} = createReviewDataContext<LinesOfArgumentsData>("lines_of_arguments");
+export const LinesOfArgumentsContext = createContext<
+  ReviewDataContext<LinesOfArgumentsData>
+>({ review: null, pending: true });
+export const LinesOfArgumentsReviewProvider: FC<{
+  children: React.ReactNode;
+  fetchFunction: ReviewFetch<LinesOfArgumentsData>;
+}> = ({ children, fetchFunction }) => {
+  const { review, pending, taggedDocument, mutation } =
+    useReview<LinesOfArgumentsData>("lines_of_arguments", fetchFunction);
+  return (
+    <LinesOfArgumentsContext
+      value={{ review, pending, taggedDocument, mutation }}
+    >
+      {children}
+    </LinesOfArgumentsContext>
+  );
+};
 
 /** Button component for selecting the Lines Of Arguments tool. */
 export const LinesOfArgumentsButton: FC<ButtonProps> = (props) => {
@@ -163,11 +190,21 @@ const Claims: FC<ClaimsProps> = ({ claims, ...props }) => {
  */
 export const LinesOfArguments: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { t } = useTranslation("review");
-  const { review, pending } = useLinesOfArgumentsReview();
+  const [document] = useFileText();
+  const [{ task: writing_task }] = useWritingTask();
+  const { review, pending, taggedDocument, mutation } = use(
+    LinesOfArgumentsContext
+  );
+  const mutate = mutation?.mutate;
   const [current, setCurrent] = useState<AccordionEventKey>(null);
   const onSelect: AccordionSelectCallback = (eventKey, _event) =>
     setCurrent(eventKey);
   const dispatch = useReviewDispatch();
+  useEffect(() => {
+    if (taggedDocument) {
+      dispatch({ type: "update", sentences: taggedDocument });
+    }
+  }, [taggedDocument, dispatch]);
   useEffect(() => {
     if (
       !current &&
@@ -177,7 +214,23 @@ export const LinesOfArguments: FC<HTMLProps<HTMLDivElement>> = (props) => {
     ) {
       dispatch({ type: "set", sentences: [review.response.sent_ids ?? []] });
     }
+    return () => {
+      dispatch({ type: "unset" });
+    };
   }, [current, review, dispatch]);
+  useEffect(() => {
+    if (document) {
+      mutate?.({ document, writing_task });
+    } else {
+      navigate("..");
+    }
+    return () => {
+      if (mutate) {
+        dispatch({ type: "unset" });
+        dispatch({ type: "remove" });
+      }
+    };
+  }, [document, mutate, writing_task, dispatch]);
 
   return (
     <ReviewToolCard

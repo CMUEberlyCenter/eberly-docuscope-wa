@@ -1,8 +1,10 @@
 import "#components/Review/Review.scss";
 import {
+  isToolCategory,
   ReviewToolCategoryNav,
   ToolCategory,
 } from "#components/ReviewNavigation/ReviewToolCategoryNav";
+import { useReviewToolContext } from "#components/ReviewNavigation/ReviewToolContextProvider.tsx";
 import { TaskViewerButton } from "#components/TaskViewer/TaskViewer";
 import { UneditableIcon } from "#components/UneditableIcon/UneditableIcon";
 import { UserText } from "#components/UserTextView/UserText";
@@ -15,7 +17,6 @@ import { useData } from "vike-react/useData";
 import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import { Data } from "./+data";
-import { useSnapshotContext } from "./SnapshotContext";
 
 type SnapshotLayoutProps = {
   children: ReactNode;
@@ -24,16 +25,16 @@ type SnapshotLayoutProps = {
 export const Layout: FC<SnapshotLayoutProps> = ({ children }) => {
   const { t } = useTranslation("review");
   const { file, filename } = useData<Data>();
-  const [snapshotContext] = useSnapshotContext();
+  const [reviewToolContext] = useReviewToolContext();
   const pageContext = usePageContext();
   const id = pageContext.routeParams.id as string;
   const match = pageContext.urlPathname.match(/\/snapshot\/[^/]+\/([^/]+)/);
   const activeTab = (match?.at(1) as ToolCategory) ?? "big_picture";
 
   const onSelect = (key: string | null) => {
-    if (key) {
-      if (key in snapshotContext && snapshotContext[key]) {
-        navigate(`/snapshot/${id}/${key}/${snapshotContext[key]}`);
+    if (isToolCategory(key)) {
+      if (key in reviewToolContext && reviewToolContext[key]) {
+        navigate(`/snapshot/${id}/${key}/${reviewToolContext[key]}`);
       } else {
         navigate(`/snapshot/${id}/${key}`);
       }

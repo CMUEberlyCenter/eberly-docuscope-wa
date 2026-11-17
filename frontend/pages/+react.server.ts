@@ -1,4 +1,4 @@
-import type { Config, PageContext, PageContextServer } from 'vike/types';
+import type { PageContextServer } from 'vike/types';
 
 export const react = (pageContext: PageContextServer) => {
   return {

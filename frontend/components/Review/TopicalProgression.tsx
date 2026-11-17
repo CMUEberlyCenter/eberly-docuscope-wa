@@ -24,6 +24,7 @@
 
  */
 import Icon from "#assets/icons/topical_progression_icon.svg?react";
+import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { ToolButton } from "#components/ToolButton/ToolButton";
 import classNames from "classnames";
 import DT from "datatables.net-dt";
@@ -45,6 +46,7 @@ import {
   Row,
 } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
+import { navigate } from "vike/client/router";
 import { useOnTopicData } from "../ReviewContext/OnTopicDataContext";
 import { ReviewToolCard } from "../ReviewContext/ReviewContext";
 import "./TopicalProgression.scss";
@@ -244,7 +246,9 @@ type SelectedRowCol = {
 
 /** Organization review tool component. */
 export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const { review, pending } = useOnTopicData();
+  const { review, pending, mutation } = useOnTopicData();
+  const { mutate } = mutation ?? {};
+  const [document] = useFileText();
   const { t } = useTranslation("review");
   const showToggle = false;
   const paragraphRange =
@@ -312,6 +316,13 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
       ele?.classList.add("paragraph-highlight");
     }
   }, [selected]);
+  useEffect(() => {
+    if (document) {
+      mutate?.({ document });
+    } else {
+      navigate("..");
+    }
+  }, [mutate, document]);
   return (
     <ReviewToolCard
       title={t("organization.title")}

@@ -1,21 +1,40 @@
 import { LogicalFlowData } from "#/lib/ReviewResponse";
 import Icon from "#assets/icons/global_coherence_icon.svg?react";
-import { type FC, type HTMLProps, useId } from "react";
+import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
+import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
+import {
+  createContext,
+  type FC,
+  type HTMLProps,
+  use,
+  useEffect,
+  useId,
+} from "react";
 import { Accordion, type ButtonProps } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
+import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import {
   ReviewToolCard,
   useReviewDispatch,
 } from "../ReviewContext/ReviewContext";
-import { createReviewDataContext } from "../ReviewContext/createReviewDataContext";
+import {
+  ReviewDataContext,
+  ReviewFetch,
+  useReview,
+} from "../ReviewContext/createReviewDataContext";
 import { ToolButton } from "../ToolButton/ToolButton";
 
-export const {
-  ReviewDataProvider: LogicalFlowReviewProvider,
-  useReviewDataContext: useLogicalFlowReview,
-  ReviewDataContext: LogicalFlowContext,
-} = createReviewDataContext<LogicalFlowData>("logical_flow");
+export const LogicalFlowContext = createContext<
+  ReviewDataContext<LogicalFlowData>
+>({ review: null, pending: false });
+export const LogicalFlowReviewProvider: FC<{
+  children: React.ReactNode;
+  fetchFunction: ReviewFetch<LogicalFlowData>;
+}> = ({ children, fetchFunction }) => {
+  const review = useReview<LogicalFlowData>("logical_flow", fetchFunction);
+  return <LogicalFlowContext value={review}>{children}</LogicalFlowContext>;
+};
 
 /** Button component for selecting the Logical Flow tool. */
 export const LogicalFlowButton: FC<ButtonProps> = (props) => {
@@ -35,10 +54,32 @@ export const LogicalFlowButton: FC<ButtonProps> = (props) => {
 
 /** Logical Flow review tool component. */
 export const LogicalFlow: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const { review, pending } = useLogicalFlowReview();
+  const [document] = useFileText();
+  const [{ task: writing_task }] = useWritingTask();
+  const { review, pending, taggedDocument, mutation } = use(LogicalFlowContext);
+  const mutate = mutation?.mutate;
   const { t } = useTranslation("review");
   const id = useId();
   const dispatch = useReviewDispatch();
+  useEffect(() => {
+    if (taggedDocument) {
+      dispatch({ type: "update", sentences: taggedDocument });
+    }
+  }, [taggedDocument, dispatch]);
+  useEffect(() => {
+    if (document) {
+      mutate?.({ document, writing_task });
+    } else {
+      navigate("..");
+    }
+    return () => {
+      if (mutate) {
+        dispatch({ type: "unset" });
+        dispatch({ type: "remove" });
+      }
+    };
+  }, [document, mutate, writing_task, dispatch]);
+
   return (
     <ReviewToolCard
       title={t("logical_flow.title")}

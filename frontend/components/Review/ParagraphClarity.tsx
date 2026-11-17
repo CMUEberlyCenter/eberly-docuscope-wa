@@ -1,21 +1,47 @@
 import { ParagraphClarityData } from "#/lib/ReviewResponse";
 import Icon from "#assets/icons/paragraph_clarity_icon.svg?react";
-import { type FC, type HTMLProps, useId } from "react";
+import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
+import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
+import {
+  createContext,
+  type FC,
+  type HTMLProps,
+  use,
+  useEffect,
+  useId,
+} from "react";
 import { Accordion, type ButtonProps } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
+import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import {
   ReviewToolCard,
   useReviewDispatch,
 } from "../ReviewContext/ReviewContext";
-import { createReviewDataContext } from "../ReviewContext/createReviewDataContext";
+import {
+  ReviewDataContext,
+  ReviewFetch,
+  useReview,
+} from "../ReviewContext/createReviewDataContext";
 import { ToolButton } from "../ToolButton/ToolButton";
 
-export const {
-  ReviewDataProvider: ParagraphClarityReviewProvider,
-  useReviewDataContext: useParagraphClarityReview,
-  ReviewDataContext: ParagraphClarityContext,
-} = createReviewDataContext<ParagraphClarityData>("paragraph_clarity");
+export const ParagraphClarityContext = createContext<
+  ReviewDataContext<ParagraphClarityData>
+>({ review: null, pending: false });
+export const ParagraphClarityReviewProvider: FC<{
+  children: React.ReactNode;
+  fetchFunction: ReviewFetch<ParagraphClarityData>;
+}> = ({ children, fetchFunction }) => {
+  const { review, pending, taggedDocument, mutation } =
+    useReview<ParagraphClarityData>("paragraph_clarity", fetchFunction);
+  return (
+    <ParagraphClarityContext
+      value={{ review, pending, taggedDocument, mutation }}
+    >
+      {children}
+    </ParagraphClarityContext>
+  );
+};
 
 /** Button component for selecting the Paragraph Clarity tool. */
 export const ParagraphClarityButton: FC<ButtonProps> = (props) => {
@@ -35,10 +61,33 @@ export const ParagraphClarityButton: FC<ButtonProps> = (props) => {
 
 /** Paragraph Clarity review tool component. */
 export const ParagraphClarity: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const { review, pending } = useParagraphClarityReview();
+  const [document] = useFileText();
+  const [{ task: writing_task }] = useWritingTask();
+  const { review, pending, taggedDocument, mutation } = use(
+    ParagraphClarityContext
+  );
+  const mutate = mutation?.mutate;
   const { t } = useTranslation("review");
   const id = useId();
   const dispatch = useReviewDispatch();
+  useEffect(() => {
+    if (taggedDocument) {
+      dispatch({ type: "update", sentences: taggedDocument });
+    }
+  }, [taggedDocument, dispatch]);
+  useEffect(() => {
+    if (document) {
+      mutate?.({ document, writing_task });
+    } else {
+      navigate("..");
+    }
+    return () => {
+      if (mutate) {
+        dispatch({ type: "unset" });
+        dispatch({ type: "remove" });
+      }
+    };
+  }, [document, mutate, writing_task, dispatch]);
   return (
     <ReviewToolCard
       title={t("paragraph_clarity.title")}

@@ -1,11 +1,13 @@
 import { cleanAndRepairSentenceData } from "#/lib/OnTopicData";
 import { isErrorData } from "#/lib/ReviewResponse";
 import Icon from "#assets/icons/sentence_density_icon.svg?react";
+import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { SafeHTML } from "#components/SafeHTML/SafeHTML";
 import classNames from "classnames";
 import { type FC, type HTMLProps, useEffect, useReducer } from "react";
 import { type ButtonProps } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
+import { navigate } from "vike/client/router";
 import { useOnTopicData } from "../ReviewContext/OnTopicDataContext";
 import { ReviewToolCard } from "../ReviewContext/ReviewContext";
 import { ToolButton } from "../ToolButton/ToolButton";
@@ -94,7 +96,9 @@ const Legend: FC = () => {
 
 /** Sentences review tool component. */
 export const Sentences: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const { review, pending } = useOnTopicData();
+  const { review, pending, mutation } = useOnTopicData();
+  const { mutate } = mutation ?? {};
+  const [document] = useFileText();
   const { t } = useTranslation("review");
   const htmlSentences = !isErrorData(review)
     ? cleanAndRepairSentenceData(review?.response)
@@ -108,9 +112,9 @@ export const Sentences: FC<HTMLProps<HTMLDivElement>> = (props) => {
         action.paragraph < 0 || action.sentence < 0
           ? null
           : (htmlSentences
-              ?.at(action.paragraph - 1)
-              ?.at(action.sentence - 1)
-              ?.replaceAll('\\"', '"') ?? null);
+            ?.at(action.paragraph - 1)
+            ?.at(action.sentence - 1)
+            ?.replaceAll('\\"', '"') ?? null);
       return {
         ...state,
         paragraph: action.paragraph,
@@ -129,6 +133,13 @@ export const Sentences: FC<HTMLProps<HTMLDivElement>> = (props) => {
   useEffect(() => {
     onHandleSentence(-1, -1);
   }, [review]);
+  useEffect(() => {
+    if (document) {
+      mutate?.({ document });
+    } else {
+      navigate("..");
+    }
+  }, [mutate, document]);
 
   return (
     <ReviewToolCard
@@ -191,19 +202,19 @@ export const Sentences: FC<HTMLProps<HTMLDivElement>> = (props) => {
                             .join(" ")}
                         />
                       ) : /* there exists a root that is a verb in the sentence Tokens */
-                      sentence[2].sent_analysis.TOKENS.some(
+                        sentence[2].sent_analysis.TOKENS.some(
                           ({ is_root }, i) =>
                             is_root &&
                             sentence[2].text_w_info.at(i)?.at(0) === "VERB"
                         ) ? (
-                        <ActiveVerbIcon
-                          title={sentence[2].sent_analysis.TOKENS.filter(
-                            ({ is_root }) => is_root
-                          )
-                            .map(({ text }) => text)
-                            .join(" ")}
-                        />
-                      ) : null}
+                          <ActiveVerbIcon
+                            title={sentence[2].sent_analysis.TOKENS.filter(
+                              ({ is_root }) => is_root
+                            )
+                              .map(({ text }) => text)
+                              .join(" ")}
+                          />
+                        ) : null}
                     </td>
                     <td className="text-start">
                       {sentence[2].sent_analysis.NPS.slice(

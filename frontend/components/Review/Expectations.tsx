@@ -1,5 +1,6 @@
 import { trackScreenView } from "#/client/tracking";
 import { ErrorDetails } from "#/lib/ProblemDetails.ts";
+import { ExpectationRequest } from "#/lib/Requests.ts";
 import {
   ErrorDataError,
   isErrorData,
@@ -28,7 +29,6 @@ import {
   use,
   useCallback,
   useEffect,
-  useRef,
   useState,
   type FC,
   type HTMLProps,
@@ -44,6 +44,7 @@ import type {
 } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
+import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import { ReviewErrorData } from "../ErrorHandler/ErrorHandler";
 import { useFileText } from "../FileUpload/FileTextContext";
@@ -54,7 +55,6 @@ import { ToolHeader } from "../ToolHeader/ToolHeader";
 import { useWritingTask } from "../WritingTaskContext/WritingTaskContext";
 import style from "./Expectations.module.scss";
 import { onGrade } from "./Expectations.telefunc";
-import { ExpectationRequest } from "#/lib/Requests.ts";
 
 /** Button component to use for selecting the Content Expectations tool. */
 export const ExpectationsButton: FC<ButtonProps> = (props) => {
@@ -90,16 +90,14 @@ const isWrappedExpectationsData = (
     !!obj &&
     typeof obj === "object" &&
     ("input" in obj ? typeof obj.input === "string" : true) &&
-    "data" in obj &&
-    isExpectationsData(obj.data)
+    "analysis" in obj &&
+    isExpectationsData(obj.analysis)
   );
 };
 
 type ExpectationFetchFunction = (
   index: ExpectationRequest
-) => Promise<
-  WrappedExpectationsDataResult | { error: ErrorDetails }
->;
+) => Promise<WrappedExpectationsDataResult | { error: ErrorDetails }>;
 const FetchExpectationContext = createContext<ExpectationFetchFunction>(() =>
   Promise.resolve({
     error: {
@@ -134,15 +132,10 @@ function useExpectationsDataMutation({
   const [result, setResult] =
     useState<OptionalReviewData<ExpectationsData>>(null);
   const [taggedDocument, setTaggedDocument] = useState<string>("");
-  const abortControllerRef = useRef<AbortController | null>(null);
   const mutation = useMutation({
     mutationFn: async () => {
       setErrorData(null);
       setCurrent?.(""); // Close any open accordion item
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort("canceling previous request");
-      }
-      abortControllerRef.current = new AbortController();
       dispatch({ type: "unset" }); // probably not needed, but just in case
       if (!document || !task) {
         throw new Error("Document or writing task is missing");
@@ -204,24 +197,12 @@ function useExpectationsDataMutation({
         error,
       });
     },
-    onSettled: () => {
-      abortControllerRef.current = null;
-    },
   });
-  useEffect(() => {
-    return () => {
-      // abort ongoing fetch request on component destruction.
-      abortControllerRef.current?.abort("component unmounting");
-      abortControllerRef.current = null;
-    };
-  }, []);
   useEffect(() => {
     setCurrent?.(null);
     dispatch({ type: "unset" });
     dispatch({ type: "remove" });
     return () => {
-      abortControllerRef.current?.abort("component dependencies changing");
-      abortControllerRef.current = null;
       dispatch({ type: "unset" });
       dispatch({ type: "remove" });
     };
@@ -253,7 +234,6 @@ function generateExpectationsSnapshotMutation(snapshotID: string) {
     const [result, setResult] =
       useState<OptionalReviewData<ExpectationsData>>(null);
 
-    const abortControllerRef = useRef<AbortController | null>(null);
     const mutation = useMutation({
       mutationFn: async () => {
         setErrorData(null);
@@ -265,8 +245,6 @@ function generateExpectationsSnapshotMutation(snapshotID: string) {
         ) {
           throw new Error("Invalid preview parameters");
         }
-        abortControllerRef.current?.abort("canceling previous request");
-        abortControllerRef.current = new AbortController();
         dispatch({ type: "unset" }); // probably not needed, but just in case
         dispatch({ type: "remove" }); // fix for #225 - second import not refreshing view.
         const result = await fetchFunction({ index: expectationIndex });
@@ -308,14 +286,8 @@ function generateExpectationsSnapshotMutation(snapshotID: string) {
           error,
         });
       },
-      onSettled: () => {
-        abortControllerRef.current = null;
-      },
     });
 
-    useEffect(() => {
-      return () => abortControllerRef.current?.abort();
-    }, []);
     return {
       taggedDocument,
       result,
@@ -589,6 +561,11 @@ export const Expectations: FC<HTMLProps<HTMLDivElement>> = (props) => {
     },
     [task?.info.id, id]
   );
+  useEffect(() => {
+    if (!task) {
+      navigate("..");
+    }
+  }, [task]);
 
   return (
     <ReviewReset>

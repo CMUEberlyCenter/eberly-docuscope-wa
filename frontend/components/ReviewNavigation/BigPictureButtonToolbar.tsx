@@ -35,14 +35,18 @@ export const BigPictureButtonToolbar: FC<{
   activeTool,
   onSelect,
   task,
-  enabled = [
-    "expectations",
-    "logical_flow",
-    "prominent_topics",
-    "topical_progression",
-  ],
+  enabled = ["expectations", "logical_flow", "prominent_topics", "term_matrix"],
 }) => {
   const { settings } = usePageContext();
+  if (enabled.includes("*")) {
+    enabled = [
+      "expectations",
+      "lines_of_arguments",
+      "logical_flow",
+      "prominent_topics",
+      "term_matrix",
+    ];
+  }
   return (
     <ReviewButtonToolbar>
       {settings?.expectations && (!task || isEnabled(task, "expectations")) ? (

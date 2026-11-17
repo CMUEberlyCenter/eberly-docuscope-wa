@@ -1,21 +1,41 @@
 import { SourcesData } from "#/lib/ReviewResponse";
 import Icon from "#assets/icons/sources_icon.svg?react";
 import { AlertIcon } from "#components/AlertIcon/AlertIcon";
+import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { ToolButton } from "#components/ToolButton/ToolButton";
-import { type FC, type HTMLProps } from "react";
+import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
+import { createContext, use, useEffect, type FC, type HTMLProps } from "react";
 import { Accordion, Alert, ButtonProps } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
+import { navigate } from "vike/client/router";
 import {
   ReviewToolCard,
   useReviewDispatch,
 } from "../ReviewContext/ReviewContext";
-import { createReviewDataContext } from "../ReviewContext/createReviewDataContext";
+import {
+  ReviewDataContext,
+  ReviewFetch,
+  useReview,
+} from "../ReviewContext/createReviewDataContext";
 
-export const {
-  ReviewDataProvider: SourcesReviewProvider,
-  useReviewDataContext: useSourcesReview,
-  ReviewDataContext: SourcesContext,
-} = createReviewDataContext<SourcesData>("sources");
+export const SourcesContext = createContext<ReviewDataContext<SourcesData>>({
+  review: null,
+  pending: false,
+});
+export const SourcesReviewProvider: FC<{
+  children: React.ReactNode;
+  fetchFunction: ReviewFetch<SourcesData>;
+}> = ({ children, fetchFunction }) => {
+  const { review, pending, taggedDocument, mutation } = useReview<SourcesData>(
+    "sources",
+    fetchFunction
+  );
+  return (
+    <SourcesContext value={{ review, pending, taggedDocument, mutation }}>
+      {children}
+    </SourcesContext>
+  );
+};
 
 export const SourcesButton: FC<ButtonProps> = (props) => {
   return (
@@ -34,9 +54,30 @@ export const SourcesButton: FC<ButtonProps> = (props) => {
 
 /** Sources review tool component. */
 export const Sources: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const { review, pending } = useSourcesReview();
+  const { review, pending, taggedDocument, mutation } = use(SourcesContext);
+  const { mutate } = mutation ?? {};
+  const [document] = useFileText();
+  const [{ task: writing_task }] = useWritingTask();
   const dispatch = useReviewDispatch();
   const { t } = useTranslation("review");
+  useEffect(() => {
+    if (taggedDocument) {
+      dispatch({ type: "update", sentences: taggedDocument });
+    }
+  }, [taggedDocument, dispatch]);
+  useEffect(() => {
+    if (document) {
+      mutate?.({ document, writing_task });
+    } else {
+      navigate("..");
+    }
+    return () => {
+      if (mutate) {
+        dispatch({ type: "unset" });
+        dispatch({ type: "remove" });
+      }
+    };
+  }, [document, mutate, writing_task, dispatch]);
   return (
     <ReviewToolCard
       title={t("sources.title")}

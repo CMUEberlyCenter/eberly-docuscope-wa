@@ -29,6 +29,14 @@ export const FineTuningButtonToolbar: FC<{
   ],
 }) => {
   const { settings } = usePageContext();
+  if (enabled.includes("*")) {
+    enabled = [
+      "paragraph_clarity",
+      "sentence_density",
+      "professional_tone",
+      "sources",
+    ];
+  }
   return (
     <ReviewButtonToolbar>
       {settings?.paragraph_clarity &&

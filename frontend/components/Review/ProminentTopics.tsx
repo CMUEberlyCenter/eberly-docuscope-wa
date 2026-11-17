@@ -1,23 +1,49 @@
 import { ProminentTopicsData } from "#/lib/ReviewResponse";
 import Icon from "#assets/icons/list_key_ideas_icon.svg?react";
+import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
+import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import classNames from "classnames";
-import { type FC, type HTMLProps, useEffect, useState } from "react";
+import {
+  createContext,
+  type FC,
+  type HTMLProps,
+  use,
+  useEffect,
+  useState,
+} from "react";
 import { Accordion, Alert, type ButtonProps } from "react-bootstrap";
 import type { AccordionEventKey } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
+import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import {
   ReviewToolCard,
   useReviewDispatch,
 } from "../ReviewContext/ReviewContext";
-import { createReviewDataContext } from "../ReviewContext/createReviewDataContext";
+import {
+  ReviewDataContext,
+  ReviewFetch,
+  useReview,
+} from "../ReviewContext/createReviewDataContext";
 import { ToolButton } from "../ToolButton/ToolButton";
 
-export const {
-  ReviewDataProvider: ProminentTopicsReviewProvider,
-  useReviewDataContext: useProminentTopicsReview,
-  ReviewDataContext: ProminentTopicsContext,
-} = createReviewDataContext<ProminentTopicsData>("prominent_topics");
+export const ProminentTopicsContext = createContext<
+  ReviewDataContext<ProminentTopicsData>
+>({ review: null, pending: true });
+export const ProminentTopicsReviewProvider: FC<{
+  children: React.ReactNode;
+  fetchFunction: ReviewFetch<ProminentTopicsData>;
+}> = ({ children, fetchFunction }) => {
+  const { review, pending, taggedDocument, mutation } =
+    useReview<ProminentTopicsData>("prominent_topics", fetchFunction);
+  return (
+    <ProminentTopicsContext
+      value={{ review, pending, taggedDocument, mutation }}
+    >
+      {children}
+    </ProminentTopicsContext>
+  );
+};
 
 /** Button component for selecting the Prominent Topics tool. */
 export const ProminentTopicsButton: FC<ButtonProps> = (props) => {
@@ -37,10 +63,20 @@ export const ProminentTopicsButton: FC<ButtonProps> = (props) => {
 
 /** Component for displaying results of Key Ideas review results. */
 export const ProminentTopics: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const { review, pending } = useProminentTopicsReview();
+  const { review, pending, taggedDocument, mutation } = use(
+    ProminentTopicsContext
+  );
+  const mutate = mutation?.mutate;
+  const [document] = useFileText();
+  const [{ task: writing_task }] = useWritingTask();
   const { t } = useTranslation("review");
   const dispatch = useReviewDispatch();
   const [current, setCurrent] = useState<AccordionEventKey>(null);
+  useEffect(() => {
+    if (taggedDocument) {
+      dispatch({ type: "update", sentences: taggedDocument });
+    }
+  }, [taggedDocument, dispatch]);
   useEffect(() => {
     if (
       !current &&
@@ -51,6 +87,19 @@ export const ProminentTopics: FC<HTMLProps<HTMLDivElement>> = (props) => {
       dispatch({ type: "set", sentences: [review.response.sent_ids ?? []] });
     }
   }, [current, review, dispatch]);
+  useEffect(() => {
+    if (document) {
+      mutate?.({ document, writing_task });
+    } else {
+      navigate("..");
+    }
+    return () => {
+      if (mutate) {
+        dispatch({ type: "unset" });
+        dispatch({ type: "remove" });
+      }
+    };
+  }, [document, mutate, writing_task, dispatch]);
 
   return (
     <ReviewToolCard
