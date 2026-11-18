@@ -537,8 +537,13 @@ const LoadedExpectationRule: FC<
 export const Expectations: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { t } = useTranslation("review");
   const { t: te } = useTranslation("expectations");
+  const {
+    urlParsed: { searchOriginal },
+  } = usePageContext();
+  const searchParams = searchOriginal || "";
   const analyses = use(ExpectationsSnapshotContext);
   const task = use(WritingTaskContext);
+  const [document] = useFileText();
   const id = use(FileHashContext);
 
   const [current, setCurrent] = useState<AccordionEventKey>(null);
@@ -562,10 +567,10 @@ export const Expectations: FC<HTMLProps<HTMLDivElement>> = (props) => {
     [task?.info.id, id]
   );
   useEffect(() => {
-    if (!task) {
-      navigate("..");
+    if (!task || !document) {
+      navigate(`..${searchParams}`);
     }
-  }, [task]);
+  }, [task, document, searchParams]);
 
   return (
     <ReviewReset>

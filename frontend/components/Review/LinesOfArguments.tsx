@@ -26,6 +26,7 @@ import type {
   AccordionSelectCallback,
 } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
+import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import {
@@ -192,6 +193,10 @@ export const LinesOfArguments: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { t } = useTranslation("review");
   const [document] = useFileText();
   const [{ task: writing_task }] = useWritingTask();
+  const {
+    urlParsed: { searchOriginal },
+  } = usePageContext();
+  const searchParams = searchOriginal || "";
   const { review, pending, taggedDocument, mutation } = use(
     LinesOfArgumentsContext
   );
@@ -222,7 +227,7 @@ export const LinesOfArguments: FC<HTMLProps<HTMLDivElement>> = (props) => {
     if (document) {
       mutate?.({ document, writing_task });
     } else {
-      navigate("..");
+      navigate(`..${searchParams}`);
     }
     return () => {
       if (mutate) {
@@ -230,7 +235,7 @@ export const LinesOfArguments: FC<HTMLProps<HTMLDivElement>> = (props) => {
         dispatch({ type: "remove" });
       }
     };
-  }, [document, mutate, writing_task, dispatch]);
+  }, [document, mutate, writing_task, dispatch, searchParams]);
 
   return (
     <ReviewToolCard

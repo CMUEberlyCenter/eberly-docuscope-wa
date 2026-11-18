@@ -7,6 +7,7 @@ import type {
 } from 'ltijs';
 import { HttpMethod } from 'ltijs';
 import { logger } from './logger';
+import { LTI_HOSTNAME } from './settings';
 
 /**
  * UniversalHttpResponse is a class that implements the HttpResponse interface
@@ -42,8 +43,14 @@ class UniversalHttpResponse implements HttpResponse {
 
   finish(): Response {
     switch (this.#contentType) {
-      case 'redirect':
-        return Response.redirect(this.#url!, this.#status);
+      case 'redirect': {
+        if (!this.#url) {
+          throw new Error('No redirect URL provided.');
+        }
+        const statusCode = this.#status === 200 ? 302 : this.#status;
+        const url = new URL(this.#url, LTI_HOSTNAME); // Base URL is required for relative URLs
+        return Response.redirect(url, statusCode);
+      }
       case 'html':
         return new Response(this.#content, {
           status: this.#status,

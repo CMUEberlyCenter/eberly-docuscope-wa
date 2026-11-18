@@ -36,7 +36,10 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <SplitLayout>
       <UserTextView className="my-1" />
-      <ToolLayout stage={t("snapshot")} user={<UserButton className="rounded" size="icon" />}>
+      <ToolLayout
+        stage={t("snapshot")}
+        user={<UserButton className="rounded" size="icon" />}
+      >
         <ReviewToolCategoryNav activeKey={activeTab} onSelect={onSelect} />
         {children}
       </ToolLayout>

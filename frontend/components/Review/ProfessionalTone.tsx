@@ -26,6 +26,7 @@ import {
   AccordionSelectCallback,
 } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
+import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import {
   ReviewToolCard,
@@ -123,6 +124,10 @@ const SentenceToneIssues: FC<
 
 /** Professional Tone review tool component. */
 export const ProfessionalTone: FC<HTMLProps<HTMLDivElement>> = (props) => {
+  const {
+    urlParsed: { searchOriginal },
+  } = usePageContext();
+  const searchParams = searchOriginal || "";
   const { review, pending, taggedDocument, mutation } = use(
     ProfessionalToneContext
   );
@@ -147,7 +152,7 @@ export const ProfessionalTone: FC<HTMLProps<HTMLDivElement>> = (props) => {
     if (document) {
       mutate?.({ document, writing_task });
     } else {
-      navigate("..");
+      navigate(`..${searchParams}`);
     }
     return () => {
       if (mutate) {
@@ -155,7 +160,7 @@ export const ProfessionalTone: FC<HTMLProps<HTMLDivElement>> = (props) => {
         dispatch({ type: "remove" });
       }
     };
-  }, [document, mutate, writing_task, dispatch]);
+  }, [document, mutate, writing_task, dispatch, searchParams]);
 
   return (
     <ReviewToolCard

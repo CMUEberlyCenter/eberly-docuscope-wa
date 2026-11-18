@@ -26,6 +26,7 @@ import {
   useReview,
 } from "../ReviewContext/createReviewDataContext";
 import { ToolButton } from "../ToolButton/ToolButton";
+import { usePageContext } from "vike-react/usePageContext";
 
 export const ProminentTopicsContext = createContext<
   ReviewDataContext<ProminentTopicsData>
@@ -63,6 +64,10 @@ export const ProminentTopicsButton: FC<ButtonProps> = (props) => {
 
 /** Component for displaying results of Key Ideas review results. */
 export const ProminentTopics: FC<HTMLProps<HTMLDivElement>> = (props) => {
+  const {
+    urlParsed: { searchOriginal },
+  } = usePageContext();
+  const searchParams = searchOriginal || "";
   const { review, pending, taggedDocument, mutation } = use(
     ProminentTopicsContext
   );
@@ -91,7 +96,7 @@ export const ProminentTopics: FC<HTMLProps<HTMLDivElement>> = (props) => {
     if (document) {
       mutate?.({ document, writing_task });
     } else {
-      navigate("..");
+      navigate(`..${searchParams}`);
     }
     return () => {
       if (mutate) {
@@ -99,7 +104,7 @@ export const ProminentTopics: FC<HTMLProps<HTMLDivElement>> = (props) => {
         dispatch({ type: "remove" });
       }
     };
-  }, [document, mutate, writing_task, dispatch]);
+  }, [document, mutate, writing_task, dispatch, searchParams]);
 
   return (
     <ReviewToolCard

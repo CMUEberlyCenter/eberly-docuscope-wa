@@ -1,7 +1,7 @@
 import { createContext, Dispatch, FC, ReactNode, use, useReducer } from "react";
+import { ToolCategory } from "./ReviewToolCategoryNav";
 
-type Category = "big_picture" | "fine_tuning";
-type ReviewToolState = Partial<Record<Category, string | null>>;
+type ReviewToolState = Partial<Record<ToolCategory, string | null>>;
 
 const ReviewToolContext = createContext<
   [ReviewToolState, Dispatch<ReviewToolState>]

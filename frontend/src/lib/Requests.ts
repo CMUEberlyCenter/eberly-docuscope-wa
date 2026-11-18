@@ -27,4 +27,6 @@ export type ExpectationRequest = {
   document?: string;
   /** The id of the writing task. */
   writing_task?: string;
+  /** Optional LTI key for authentication. */
+  ltik?: string;
 };

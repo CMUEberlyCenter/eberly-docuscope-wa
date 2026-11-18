@@ -12,6 +12,7 @@ import {
 } from "react";
 import { Accordion, type ButtonProps } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
+import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import {
@@ -61,6 +62,10 @@ export const ParagraphClarityButton: FC<ButtonProps> = (props) => {
 
 /** Paragraph Clarity review tool component. */
 export const ParagraphClarity: FC<HTMLProps<HTMLDivElement>> = (props) => {
+  const {
+    urlParsed: { searchOriginal },
+  } = usePageContext();
+  const searchParams = searchOriginal || "";
   const [document] = useFileText();
   const [{ task: writing_task }] = useWritingTask();
   const { review, pending, taggedDocument, mutation } = use(
@@ -79,7 +84,7 @@ export const ParagraphClarity: FC<HTMLProps<HTMLDivElement>> = (props) => {
     if (document) {
       mutate?.({ document, writing_task });
     } else {
-      navigate("..");
+      navigate(`..${searchParams}`);
     }
     return () => {
       if (mutate) {
@@ -87,7 +92,7 @@ export const ParagraphClarity: FC<HTMLProps<HTMLDivElement>> = (props) => {
         dispatch({ type: "remove" });
       }
     };
-  }, [document, mutate, writing_task, dispatch]);
+  }, [document, mutate, writing_task, dispatch, searchParams]);
   return (
     <ReviewToolCard
       title={t("paragraph_clarity.title")}

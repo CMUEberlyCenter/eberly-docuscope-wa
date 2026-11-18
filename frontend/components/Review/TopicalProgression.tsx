@@ -46,6 +46,7 @@ import {
   Row,
 } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
+import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import { useOnTopicData } from "../ReviewContext/OnTopicDataContext";
 import { ReviewToolCard } from "../ReviewContext/ReviewContext";
@@ -247,6 +248,10 @@ type SelectedRowCol = {
 /** Organization review tool component. */
 export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { review, pending, mutation } = useOnTopicData();
+  const {
+    urlParsed: { searchOriginal },
+  } = usePageContext();
+  const searchParams = searchOriginal || "";
   const { mutate } = mutation ?? {};
   const [document] = useFileText();
   const { t } = useTranslation("review");
@@ -320,9 +325,9 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
     if (document) {
       mutate?.({ document });
     } else {
-      navigate("..");
+      navigate(`..${searchParams}`);
     }
-  }, [mutate, document]);
+  }, [mutate, document, searchParams]);
   return (
     <ReviewToolCard
       title={t("organization.title")}

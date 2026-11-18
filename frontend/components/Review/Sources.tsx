@@ -7,6 +7,7 @@ import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContex
 import { createContext, use, useEffect, type FC, type HTMLProps } from "react";
 import { Accordion, Alert, ButtonProps } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
+import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import {
   ReviewToolCard,
@@ -55,6 +56,10 @@ export const SourcesButton: FC<ButtonProps> = (props) => {
 /** Sources review tool component. */
 export const Sources: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { review, pending, taggedDocument, mutation } = use(SourcesContext);
+  const {
+    urlParsed: { searchOriginal },
+  } = usePageContext();
+  const searchParams = searchOriginal || "";
   const { mutate } = mutation ?? {};
   const [document] = useFileText();
   const [{ task: writing_task }] = useWritingTask();
@@ -69,7 +74,7 @@ export const Sources: FC<HTMLProps<HTMLDivElement>> = (props) => {
     if (document) {
       mutate?.({ document, writing_task });
     } else {
-      navigate("..");
+      navigate(`..${searchParams}`);
     }
     return () => {
       if (mutate) {
@@ -77,7 +82,7 @@ export const Sources: FC<HTMLProps<HTMLDivElement>> = (props) => {
         dispatch({ type: "remove" });
       }
     };
-  }, [document, mutate, writing_task, dispatch]);
+  }, [document, mutate, writing_task, dispatch, searchParams]);
   return (
     <ReviewToolCard
       title={t("sources.title")}
