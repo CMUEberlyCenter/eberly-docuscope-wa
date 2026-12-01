@@ -14,8 +14,6 @@ import { ReviewToolCard } from "../ReviewContext/ReviewContext";
 import { ToolButton } from "../ToolButton/ToolButton";
 import "./Sentences.scss";
 
-export { OnTopicDataProvider as SentencesDataProvider } from "../ReviewContext/OnTopicDataContext";
-
 /**
  * Add highlight to the specified sentence in a given paragraph.
  * Should use dispatch to set the context instead of direct DOM manipulation but

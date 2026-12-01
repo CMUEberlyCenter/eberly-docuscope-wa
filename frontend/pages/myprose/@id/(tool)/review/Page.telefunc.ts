@@ -44,7 +44,6 @@ export async function onReview<T extends Analysis>(
   }
   const controller = new AbortController();
   onClose(() => {
-    console.log(`Aborting ${tool} request due to client disconnect.`);
     controller.abort();
   });
   try {
@@ -68,14 +67,10 @@ export async function onReview<T extends Analysis>(
       task &&
       !equivalentWritingTasks(session?.writing_task, task)
     ) {
-      console.log(
-        `Updating session writing task to ${task.info.id}, resetting analysis.`
-      );
       session.writing_task = task;
       session.analysis = [];
     }
     if (session && document && document !== session.document) {
-      console.log(`Document changed, resetting session analysis.`);
       session.segmented = undefined;
       session.document = document;
       session.analysis = [];
@@ -85,18 +80,14 @@ export async function onReview<T extends Analysis>(
       if (segmented.trim() === '') {
         throw new BadRequestError('Unable to segment document!');
       }
-      console.log(`Segmented document for ${tool}:`);
       session.segmented = segmented;
     }
     const cached = session?.analysis
       ?.filter((a): a is T => a.tool === tool)
       .at(0);
-    // .find((a) => a.tool === tool);
     if (cached) {
-      console.log(`Returning cached analysis for ${tool}.`);
       return { input: session?.segmented ?? '', analysis: cached };
     }
-    console.log(`No cached analysis for ${tool}, performing chat request.`);
     const chat = await doChat<ReviewResponse>(
       tool,
       reviewData({
@@ -107,7 +98,6 @@ export async function onReview<T extends Analysis>(
       true,
       true
     );
-    console.log(`Received chat response for ${tool}:`, chat);
     countPrompt(chat);
     if (controller.signal.aborted) {
       throw new AbortError();
@@ -126,7 +116,6 @@ export async function onReview<T extends Analysis>(
       response: chat_response,
     } as T;
     if (session) {
-      console.log(`Storing analysis for ${tool} in session.`);
       session.analysis = [...(session.analysis ?? []), analysis];
     }
     return { input: session?.segmented ?? '', analysis };

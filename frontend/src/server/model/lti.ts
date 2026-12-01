@@ -179,17 +179,3 @@ export const grade = async (
       )
   );
 };
-
-// async function getGrade(
-//   context: Optional<LaunchContext>,
-//   // token: Optional<IdToken>
-// ) {
-//   if (!context || !context.idToken) return null;
-//   // If there is no line item associated with the token, we cannot retrieve a grade.
-//   if (!token.platformContext.endpoint?.lineitem) return null;
-//   const lineItemId = token.platformContext.endpoint.lineitem;
-//   const { scores } = await gradeService.getScores(token, lineItemId, {
-//     userId: token.user,
-//   });
-//   return scores.at(0) ?? null; // multiple scores only available when grading multiple students, not currently supported.
-// }

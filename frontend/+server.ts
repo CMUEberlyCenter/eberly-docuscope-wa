@@ -5,19 +5,20 @@ Sets up and starts the expressjs server for handling requests for the myProse ap
 import { initDatabase } from '#/server/data/mongo';
 import { UniversalHttpHandler } from '#/server/http-handler.service';
 import { addAdminUser } from '#/utils/auth';
+import { I18N_CONFIG } from '#server/i18nMiddleware.ts';
 import { initializeLTIProvider, LtiMiddleware } from '#server/lti';
+import { telefuncHandler } from '#server/telefuncMiddleware.ts';
 import vike, { toFetchHandler } from '@vikejs/express';
+import { MongoStore } from 'connect-mongo';
+import cors from 'cors';
 import express from 'express';
+import session from 'express-session';
+import helmet from 'helmet';
 import i18n from 'i18next';
 import { handle, LanguageDetector } from 'i18next-http-middleware';
 import { type Server } from 'vike/types';
 import { handleError } from './src/lib/ProblemDetails';
-import { reviews } from './src/server/api/reviews';
 import { logger } from './src/server/logger';
-import { I18N_CONFIG } from '#server/i18nMiddleware.ts';
-import { telefuncHandler } from '#server/telefuncMiddleware.ts';
-import cors from 'cors';
-import helmet from 'helmet';
 import {
   LTI_HOSTNAME,
   MONGO_CLIENT,
@@ -25,13 +26,13 @@ import {
   PORT,
   SESSION_KEY,
 } from './src/server/settings';
-import { MongoStore } from 'connect-mongo';
-import session from 'express-session';
 
 async function getHandler() {
+  const terminationSignals = ['SIGINT', 'SIGTERM'] as const;
   // Remove any existing listeners for SIGINT and SIGTERM to avoid duplicate handling on hot reloads.
-  process.removeAllListeners('SIGINT');
-  process.removeAllListeners('SIGTERM');
+  terminationSignals.forEach((signal) => {
+    process.removeAllListeners(signal);
+  });
 
   logger.info(`OnTopic backend url: ${ONTOPIC_URL.toString()}`);
   const shutdownDb = await initDatabase();
@@ -64,12 +65,6 @@ async function getHandler() {
   i18n.use(LanguageDetector).init(I18N_CONFIG);
   app.use(handle(i18n));
 
-  app.use('/api/v2', express.json({ limit: '10mb' }));
-  // Reviews API Endpoints
-  app.use('/api/v2/review', reviews);
-  // Snapshot API Endpoints for static content.
-  // app.use('/api/v2/snapshot', snapshot);
-
   // Global error handler/formatter
   app.use(handleError);
 
@@ -81,8 +76,7 @@ async function getHandler() {
     process.exit(0);
   };
 
-  process.on('SIGINT', gracefulShutdown);
-  process.on('SIGTERM', gracefulShutdown);
+  terminationSignals.forEach((signal) => process.on(signal, gracefulShutdown));
 
   return app;
 }

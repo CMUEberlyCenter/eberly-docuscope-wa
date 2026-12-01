@@ -52,8 +52,6 @@ import { useOnTopicData } from "../ReviewContext/OnTopicDataContext";
 import { ReviewToolCard } from "../ReviewContext/ReviewContext";
 import "./TopicalProgression.scss";
 
-export { OnTopicDataProvider as OrganizationDataProvider } from "../ReviewContext/OnTopicDataContext";
-
 export const TopicalProgressionButton: FC<ButtonProps> = (props) => {
   return (
     <Translation ns={["review", "instructions"]}>
