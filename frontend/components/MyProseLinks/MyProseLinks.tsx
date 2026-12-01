@@ -81,26 +81,12 @@ export const MyProseLinks: FC<{
             </ListGroup.Item>
           </>
         ) : (
-          <>
-            <ListGroup.Item>
-              <MyLink
-                href={new URL("/myprose", hostname)}
-                title={t("document.title")}
-              />
-            </ListGroup.Item>
-            {/* <ListGroup.Item>
-              <MyLink
-                href={new URL("/draft", hostname)}
-                title={t("genlink.draft")}
-              />
-            </ListGroup.Item>
-            <ListGroup.Item>
-              <MyLink
-                href={new URL("/review", hostname)}
-                title={t("genlink.review")}
-              />
-            </ListGroup.Item> */}
-          </>
+          <ListGroup.Item>
+            <MyLink
+              href={new URL("/myprose", hostname)}
+              title={t("document.title")}
+            />
+          </ListGroup.Item>
         )}
       </ListGroup>
     </div>

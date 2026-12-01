@@ -1,5 +1,4 @@
 import type { FC } from "react";
-import { Nav, Navbar } from "react-bootstrap";
 import { Logo } from "../Logo/Logo";
 
 /**
@@ -15,26 +14,15 @@ export const StageHeader: FC<{
   user?: React.ReactNode;
 }> = ({ title, user }) => (
   <header>
-    <Navbar
-      className="border-bottom py-1 mb-1 mt-0 d-flex align-items-baseline justify-content-between"
+    <nav
+      className="tw:border-b-2 tw:py-1 tw:px-3 tw:mb-1 tw:mt-0 tw:flex tw:items-baseline tw:justify-between"
       style={{ height: 48 }}
     >
-      <Nav>
-        <Nav.Item
-          className="active text-primary ms-3"
-          style={{ fontWeight: 600 }}
-        >
-          {title}
-        </Nav.Item>
-      </Nav>
-      <Navbar.Brand>
+      <div className="tw:text-lg tw:font-semibold tw:text-primary">{title}</div>
+      <div className="tw:text-2xl">
         <Logo />
-      </Navbar.Brand>
-      {user && (
-        <Nav>
-          <Nav.Item className="me-3">{user}</Nav.Item>
-        </Nav>
-      )}
-    </Navbar>
+      </div>
+      {user}
+    </nav>
   </header>
 );
