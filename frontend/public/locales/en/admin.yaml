@@ -65,6 +65,10 @@ performance:
     cache_creation_input_tokens: Cache Creation
     cache_read_input_tokens: Cache Read
 genlink:
+  404:
+    title: Page Not Found
+    description: This page no longer exists. Please use the administration dashboard.
+    action: Go to Administration Dashboard/Generate Links
   tab: Generate Links
   title: Writing Task and Snapshot Link Generator
   description: Use this tool to generate links for specific Writing Tasks within myProse.
