@@ -1,6 +1,6 @@
 {
   "name": "myprose",
-  "version": "3.2.11",
+  "version": "3.2.12",
   "description": "myProse is an environment for structuring writing tasks with the help of generative artificial intelligence and other natural language analysis tools.",
   "type": "module",
   "imports": {
@@ -188,7 +188,8 @@
     "lodash": ">4.17.22",
     "argparse": ">=3.0.2",
     "ts-morph": ">=28.0.0",
-    "glob": ">=14.0.6"
+    "glob": ">=14.0.6",
+    "tar": ">=8.0.0"
   },
   "allowScripts": {
     "@parcel/watcher": true,
