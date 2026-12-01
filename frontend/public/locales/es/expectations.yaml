@@ -3,8 +3,8 @@ title: Verificar Expectativas de Contenido
 error:
   no_task: ¡No hay expectativas de contenido disponibles!
 sentences: 'Oraciones:'
-assessment: "Lo que funciona bien:"
+assessment: "Qué está funcionando:"
 suggestion: 'Sugerencia:'
-no_suggestions: Sin comentarios. Se ve muy bien.
-warning: Esta expectativa no se aborda en su borrador.
+no_suggestions: No hay problemas importantes.
+warning: Esta expectativa no está abordada en su borrador.
 no_sentences: No se encontró texto relevante en su borrador.

@@ -7,7 +7,7 @@ settings:
   text_to_speech: 'Texto a voz: '
   scribe: 'Herramientas de I.A.: '
   model: 'Modelo Anthropic: '
-  word_count_limit: 'Límite de recuento de palabras: '
+  word_count_limit: 'Límite de palabras: '
   notes_to_prose: '$t(translation:tool.button.prose.tooltip) $t(translation:tool.tab.generate) Herramienta: '
   notes_to_bullets: '$t(translation:tool.button.bullets.tooltip) $t(translation:tool.tab.generate) Herramienta: '
   civil_tone: '$t(review:civil_tone.title) $t(review:title) Herramienta: '
@@ -33,11 +33,11 @@ platforms:
   tab: Plataformas
   title: Plataformas LTI Registradas
   id: 'ID de plataforma:'
-  name: 'Nombre de la plataforma:'
-  url: 'URL de la plataforma:'
+  name: 'Nombre de plataforma:'
+  url: 'URL de plataforma:'
   status: 'Estado:'
-  active: Activo
-  inactive: Inactivo
+  active: Activa
+  inactive: Inactiva
 performance:
   tab: Rendimiento
   title: Métricas de Rendimiento
@@ -45,32 +45,37 @@ performance:
   download_session: Datos de sesión
   no_data: No hay datos de rendimiento disponibles.
   prompt: 'Indicación: {{prompt}}'
-  range: 'Recuento: {{count}} entre '
+  range: 'Cantidad: {{count}} entre '
   time_per_request: 'Tiempo/Solicitud:'
   average: 'Promedio: {{time}}'
   minimum: 'Mínimo: {{time}}'
   maximum: 'Máximo: {{time}}'
   average_input_tokens: 'Promedio de tokens de entrada: {{tokens}}'
   average_output_tokens: 'Promedio de tokens de salida: {{tokens}}'
-  average_cache_creation_input_tokens: 'Promedio de tokens de entrada de creación de caché: {{tokens}}'
-  average_cache_read_input_tokens: 'Promedio de tokens de entrada de lectura de caché: {{tokens}}'
-  max_cache_creation_input_tokens: 'Máximo de tokens de entrada de creación de caché: {{tokens}}'
-  max_cache_read_input_tokens: 'Máximo de tokens de entrada de lectura de caché: {{tokens}}'
+  average_cache_creation_input_tokens: 'Promedio de tokens de entrada para creación de caché: {{tokens}}'
+  average_cache_read_input_tokens: 'Promedio de tokens de entrada para lectura de caché: {{tokens}}'
+  max_cache_creation_input_tokens: 'Máximo de tokens de entrada para creación de caché: {{tokens}}'
+  max_cache_read_input_tokens: 'Máximo de tokens de entrada para lectura de caché: {{tokens}}'
   session:
     title: Métricas de Rendimiento por Sesión
     id: ID de sesión
-    token_count: Recuento de tokens
+    token_count: Cantidad de tokens
     input_tokens: Entrada
     output_tokens: Salida
     cache_creation_input_tokens: Creación de caché
     cache_read_input_tokens: Lectura de caché
 genlink:
+  404:
+    title: Página no encontrada
+    description: Esta página ya no existe. Por favor, utilice el panel de administración.
+    action: Ir al Panel de Administración/Generar enlaces
   tab: Generar enlaces
   title: Generador de enlaces de tareas de escritura e instantáneas
   description: Utilice esta herramienta para generar enlaces para tareas de escritura específicas dentro de myProse.
+  json: Cargar JSON personalizado de tarea de escritura
   document:
     title: Documento de instantánea
-    description: Utilice este enlace para ver el documento de la tarea de escritura seleccionada.
+    description: Utilice este formulario para crear una instantánea de un documento para la tarea de escritura seleccionada.
     upload: Cargar documento
     tools: 'Seleccionar herramientas habilitadas:'
     select_label: Seleccionar todo / Deseleccionar todo
@@ -82,8 +87,9 @@ genlink:
     too_large: El documento cargado con {{wordCount}} palabras supera el tamaño máximo permitido de {{maxWords}} palabras. Por favor, cargue un documento más pequeño.
   submit: Iniciar
   existing_snapshots: Instantáneas existentes
+  existing_snapshots_description: Gestione las instantáneas existentes. Visualícelas, elimínelas o actualícelas según sea necesario.
   delete_snapshot: Eliminar instantánea
-  refresh_snapshot: Borrar caché de análisis
+  refresh_snapshot: Limpiar caché de análisis
 writing_tasks:
   tab: Tareas de escritura
   title: Gestión de tareas de escritura
@@ -97,3 +103,5 @@ writing_tasks:
     saved: "Guardado: {{saved}}"
     uploaded: "Cargado: {{uploaded}}"
     main: Ver
+users:
+  tab: Usuarios

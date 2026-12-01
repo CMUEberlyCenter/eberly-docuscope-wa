@@ -1,8 +1,8 @@
 ---
-document.title: myProse Revisión
+document.title: myProse Review
 title: Revisión
-document.snapshot.title: myProse Instantánea
-snapshot: Instantánea
+document.snapshot.title: myProse Snapshot
+snapshot: Revisión
 select_tool: Seleccione una herramienta
 tabs:
   big_picture: Visión General
@@ -18,6 +18,9 @@ error:
   details: 'Detalles: {{message}}'
   too_large: El documento es demasiado grande para procesarlo. Por favor, acorte su texto e inténtelo de nuevo.
   service_unavailable: El servicio de revisión no está disponible temporalmente. Por favor, inténtelo de nuevo más tarde.
+  server_deny: La herramienta {{tool}} no está disponible en este servidor.
+  writing_task_deny: La herramienta {{tool}} no está disponible para esta tarea de escritura.
+  snapshot_deny: La herramienta {{tool}} no está disponible.
 additional_tools:
   title: Herramientas Adicionales
   tooltip: Refine su borrador con una revisión adicional.
@@ -45,22 +48,22 @@ sentences:
   select: Seleccione una oración para ver su composición.
   legend:
     noun: Sintagma nominal
-    action: Verbo de acción
+    action: Verbo fuerte
     passive: Verbo copulativo
   details:
     overview: Puede perder <b>claridad</b> si intenta incluir demasiadas ideas en
-      una sola oración.
+      una oración.
     description: Este panel muestra cada una de sus oraciones como una secuencia de
-      sintagmas nominales que aparecen antes y después del verbo principal. Preste
-      atención a las oraciones con muchos sintagmas nominales antes del verbo principal
-      y también después. Haga clic en la línea de la oración a la izquierda para ver
+      sintagmas nominales que aparecen antes y después del verbo principal. Concéntrese
+      en las oraciones con muchos sintagmas nominales antes del verbo principal, pero
+      también después. Haga clic en la línea de la oración a la izquierda para ver
       su oración real.
     read_aloud: Lea la oración en voz alta cuando lo sienta necesario. Si tropieza
-      o se queda sin aliento, es muy probable que esté incluyendo demasiada información
+      o se queda sin aliento, lo más probable es que esté incluyendo demasiada información
       en una sola oración.
-    passive: No hay nada de malo en usar <b>verbos copulativos</b> para indicar "existencia".
-      Sin embargo, depender en exceso de los <b>verbos copulativos</b> puede resultar
-      en una escritura débil. Si considera que tiene demasiados <b>verbos copulativos</b>,
+    passive: No hay nada malo en usar <b>verbos copulativos</b> para indicar "existencia".
+      Sin embargo, depender demasiado de los <b>verbos copulativos</b> puede resultar
+      en una escritura débil. Si encuentra que tiene demasiados <b>verbos copulativos</b>,
       intente revisar algunas de las oraciones con <b>verbos activos</b>.
 global_coherence:
   title: Problemas de Progresión Lógica
@@ -81,8 +84,8 @@ global_coherence:
   'null': No se pudo generar ningún comentario sobre la progresión lógica a partir de su borrador.
 prominent_topics:
   title: Temas Prominentes
-  tooltip: Desarrollar los temas prominentes con suficiente detalle ayuda a los lectores a comprender las ideas clave.
-  main_idea: "Idea Principal:"
+  tooltip: Elaborar los temas prominentes con suficiente detalle ayuda a los lectores a comprender las ideas clave.
+  main_idea: "Idea principal:"
   strategies: Estrategias Utilizadas
   error: Error al leer los datos de Temas Prominentes.
   no_sentences: No se encontró texto relevante que aborde este tema en su borrador.
@@ -90,7 +93,7 @@ prominent_topics:
   elaborations: Técnicas de Elaboración
   sentences: Oraciones
   suggestions: Comentarios
-  no_suggestions: No se encontraron problemas importantes.
+  no_suggestions: No hay problemas importantes.
   'null': No se encontraron temas en su borrador.
 lines_of_arguments:
   title: Líneas de Argumentación
@@ -103,10 +106,10 @@ lines_of_arguments:
   no_counter_examples: No se encontraron contraargumentos evidentes.
   rebuttals: Refutaciones
   claim: 'Afirmación:'
-  support: 'Respaldo:'
+  support: 'Apoyo:'
   sentences: Oraciones
   suggestions: 'Comentarios:'
-  no_suggestions: No se encontraron problemas importantes.
+  no_suggestions: No hay problemas importantes.
   'null': No se detectaron líneas de argumentación en su borrador.
 logical_flow:
   title: Problemas de Flujo Lógico
@@ -138,10 +141,10 @@ organization:
     boxed_number: Un número enmarcado.
   description: El Panel de Coherencia representa el flujo de sus grupos temáticos
     a lo largo de los párrafos y dentro de ellos. Los círculos oscuros indican que
-    un grupo temático particular se trata de manera prominente en un párrafo determinado.
+    un grupo temático particular se trata de forma prominente en un párrafo determinado.
     Los círculos blancos y los espacios vacíos indican que un grupo temático particular
-    se menciona pero no de manera prominente, o no se menciona en absoluto en el párrafo.
-    Estudie la visualización en busca de círculos oscuros y blancos y espacios vacíos,
+    se menciona pero no de forma prominente, o no se menciona en absoluto en el párrafo.
+    Estudie la visualización en busca de círculos oscuros y blancos, y espacios vacíos,
     y verifique si los cambios en los grupos temáticos y su prominencia se ajustan
     a un plan de escritura que sus lectores puedan seguir fácilmente.
   coherence:
@@ -153,7 +156,7 @@ organization:
     'null': No se encontraron párrafos en su borrador.
 paragraph_clarity:
   title: Claridad del Párrafo
-  tooltip: Mejorar el flujo del párrafo aumenta la legibilidad y la comunicación efectiva.
+  tooltip: Mejorar el flujo del párrafo aumenta la legibilidad y la comunicación eficaz.
   error: Error al mostrar la herramienta Claridad del Párrafo.
   issue: "Problema:"
   suggestion: "Sugerencia:"

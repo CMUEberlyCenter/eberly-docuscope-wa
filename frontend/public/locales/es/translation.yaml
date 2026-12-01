@@ -7,19 +7,23 @@ about:
   template: 'Información de plantillas:'
   templates: Plantillas compiladas el {{date}}
   task: 'Tarea de escritura:'
-  task_name: 'Nombre: {{name}}'
+  task_name: 'Nombre:'
+  task_version: 'Versión:'
+  task_copyright: 'Derechos de autor:'
   acknowledgements:
-    title: 'Agradecimientos:'
+    title: 'Reconocimientos:'
     content: >
       Este proyecto ha contado con el apoyo parcial de la Fundación A.W. Mellon,
       la Beca Semilla de la Iniciativa Simon de Carnegie Mellon,
-      el Fondo de Desarrollo de la Facultad Berkman,
+      el Fondo Berkman de Desarrollo Docente,
       y el Programa de Becas Semilla para la Investigación y el Desarrollo de Herramientas
-      Educativas con Inteligencia Artificial Generativa, Dietrich College of Humanities & Social Sciences,
+      Educativas Basadas en IA Generativa, Dietrich College of Humanities & Social Sciences,
       Eberly Center for Teaching Excellence and Educational Innovation,
-      Departamento de Inglés y Centro de Transferencia de Tecnología y Creación de Empresas.
+      Departamento de Inglés y Centro para la Transferencia de Tecnología y Creación de Empresas.
   cmu: Universidad Carnegie Mellon
   simon: Iniciativa Simon
+auth:
+  return: Volver a myProse
 document.title: myProse
 document.description: $t(document.title) es un entorno para estructurar tareas de escritura con la ayuda de inteligencia artificial generativa y otras herramientas de análisis del lenguaje natural.
 loading: Analizando...
@@ -34,7 +38,7 @@ deeplinking:
   next: Detalles →
   previous: ← Selección
   disabled: Seleccione una herramienta y elija o cargue un archivo de tarea de escritura para habilitar este botón.
-  enabled: Haga clic para seleccionar el contenido.
+  enabled: Haga clic para seleccionar contenido.
   select_tool: Seleccionar una herramienta
   option:
     draft: Borrador
@@ -43,6 +47,8 @@ deeplinking:
   description: $t(document.title) {{tool}}
   description_task: '{{task.rules.overview}}'
   # upload: Seleccione una tarea de escritura o cargue un archivo de tarea de escritura personalizado
+index:
+  welcome: Bienvenido a $t(document.title)
 genlink:
   title: Generador de enlaces de tareas de escritura de $t(document.title)
   link: 'Enlaces:'
@@ -77,9 +83,9 @@ editor:
       overview: 'Revise los detalles a continuación: las advertencias probablemente indican diferencias de visualización, mientras que los errores pueden indicar pérdida de información.'
       error: 'Error: {{message}}'
       warning: 'Advertencia: {{message}}'
-      fail: Solo se puede seleccionar un archivo a la vez.
+      fail: Solo se permite seleccionar un archivo a la vez.
       not_docx: '¡{{file}} no es un archivo docx!'
-      failed_write: No se puede guardar el archivo.
+      failed_write: No se pudo guardar el archivo.
       security: Archivo rechazado debido a un error de seguridad.
   menu:
     file: Archivo
@@ -120,40 +126,42 @@ tool:
   bookmark: Marcador
   bookmarked: Marcado
   input: Su entrada
-  no_selection: Seleccione algún texto antes de usar esta herramienta.
+  no_selection: Seleccione algún texto antes de utilizar esta herramienta.
   output: Respuesta de I.A.
   regenerate: Regenerar
   paste: Pegar texto
 clipboard: Copiar al portapapeles
 error:
-  unknown: Se produjo un error desconocido al procesar los resultados.
+  unknown: Ocurrió un error desconocido al procesar los resultados.
   no_selection:
-    prose: Parece que faltan las notas que tenía intención de proporcionar. Comparta las notas para que pueda ayudarle a transformarlas en un párrafo legible.
-    bullets: Parece que faltan las notas que tenía intención de proporcionar. Comparta las notas para que pueda ayudarle a transformarlas en una lista legible.
+    prose: Parece que las notas que pretendía proporcionar no están presentes. Comparta las notas para que pueda ayudarle a transformarlas en un párrafo legible.
+    bullets: Parece que las notas que pretendía proporcionar no están presentes. Comparta las notas para que pueda ayudarle a transformarlas en una lista legible.
     default: No hay texto seleccionado. Resalte el texto primero.
   no_results: No hay resultados válidos.
-  unknown_error: "Se produjo un error."
-  too_large: El texto de entrada es demasiado extenso para procesarlo. Reduzca la longitud del texto seleccionado e inténtelo de nuevo.
-  too_large_selection: El texto seleccionado es demasiado extenso para procesarlo, {{count}} palabras. Reduzca la longitud de su selección a menos de {{maxCount}} palabras e inténtelo de nuevo.
+  unknown_error: "Ocurrió un error."
+  too_large: El texto de entrada es demasiado extenso para procesarse. Reduzca la longitud del texto seleccionado e inténtelo de nuevo.
+  too_large_selection: El texto seleccionado es demasiado extenso para procesarse, {{count}} palabras. Reduzca la longitud de su selección a menos de {{maxCount}} palabras e inténtelo de nuevo.
   service_unavailable: El servicio no está disponible en este momento. Inténtelo de nuevo más tarde.
 select_task:
   title: Seleccionar tipo de escritura
   filters: Filtros
   label: Búsqueda de texto
-  placeholder: Ingrese título o palabras clave...
+  placeholder: Ingrese un título o palabras clave...
   search: Buscar
   context: Contexto
   mode: Modo principal
+  domain: Dominio
   upload: Cargar tipo de texto personalizado
   invalid_upload: ¡El archivo cargado no es una especificación de tipo de texto válida!
   "null": Sin tipo de texto
   version: 'Versión: {{version}}'
   copyright: 'Derechos de autor: {{copyright}}'
   multiple_file_error: Cargue solo un archivo a la vez.
-  malformed_json: El contenido no se pudo analizar como JSON.
+  malformed_json: El contenido no pudo analizarse como JSON.
   select: Seleccionar categoría
   select_all: Seleccionar todo
   all_category: Todas
+  domain_null: Cualquier dominio
 cancel: Cancelar
 select: Seleccionar
 next: Siguiente
