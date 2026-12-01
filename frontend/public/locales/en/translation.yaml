@@ -7,7 +7,9 @@ about:
   template: 'Templates Information:'
   templates: Templates built on {{date}}
   task: 'Writing Task:'
-  task_name: 'Name: {{name}}'
+  task_name: 'Name:'
+  task_version: 'Version:'
+  task_copyright: 'Copyright:'
   acknowledgements:
     title: 'Acknowledgements:'
     content: >
