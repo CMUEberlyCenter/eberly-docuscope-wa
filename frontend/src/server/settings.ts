@@ -2,7 +2,6 @@ import { randomUUID } from 'crypto';
 import 'dotenv/config';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import type { LanguageSettingsRequest } from '../lib/Requests';
 
 export const PRODUCT = process.env.PRODUCT ?? 'myProse';
 
@@ -75,10 +74,6 @@ export const PLATFORMS_PATH =
 
 // Default language to use in prompts for user_lang and target_lang
 export const DEFAULT_LANGUAGE = process.env.DEFAULT_LANGUAGE ?? 'English';
-export const DEFAULT_LANGUAGE_SETTINGS: LanguageSettingsRequest = {
-  user_lang: DEFAULT_LANGUAGE,
-  target_lang: DEFAULT_LANGUAGE,
-};
 
 // Identifier for the info.access category in writing task definitions that are treated as public
 export const ACCESS_LEVEL = process.env.ACCESS_LEVEL ?? 'Public';

@@ -9,7 +9,6 @@ i18n
   .use(Backend) // get from public/locales/...
   .use(LanguageDetector) // get language from browser
   .use(initReactI18next)
-  // @ts-expect-error: typing error
   .init({
     fallbackLng: "en",
     interpolation: { escapeValue: false },
@@ -18,6 +17,7 @@ i18n
       loadPath: "/locales/{{lng}}/{{ns}}.yaml",
       parse: (data: string) => parse(data),
     },
+    // @ts-expect-error: typing error
     showSupportNotice: false,
   });
 

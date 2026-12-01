@@ -7,8 +7,6 @@ import { FC } from "react";
 import { usePageContext } from "vike-react/usePageContext";
 import { ReviewButtonToolbar } from "./ReviewButtonToolbar";
 
-export type WritingTaskFineTuning =
-  "paragraph_clarity" | "sentence_density" | "professional_tone" | "sources";
 export type FineTuningTool =
   "paragraph_clarity" | "sentence_clarity" | "professional_tone" | "sources";
 

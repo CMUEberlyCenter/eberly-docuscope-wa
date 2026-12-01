@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["+server.ts", "pages/**/+*.{ts,tsx}"],
+  "entry": ["+server.ts", "pages/**/*.{ts,tsx,scss}"],
   "tags": [
     "-lintignore"
   ]

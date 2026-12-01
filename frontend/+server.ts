@@ -26,6 +26,7 @@ import {
   PORT,
   SESSION_KEY,
 } from './src/server/settings';
+import { watchSettings } from '#/server/getSettings.ts';
 
 async function getHandler() {
   const terminationSignals = ['SIGINT', 'SIGTERM'] as const;
@@ -36,6 +37,7 @@ async function getHandler() {
 
   logger.info(`OnTopic backend url: ${ONTOPIC_URL.toString()}`);
   const shutdownDb = await initDatabase();
+  const shutdownSettings = await watchSettings();
   const httpHandler = new UniversalHttpHandler();
   const app = express();
   app.set('trust proxy', 1); // needed to work behind a reverse proxy
@@ -71,6 +73,7 @@ async function getHandler() {
   await addAdminUser();
 
   const gracefulShutdown = async () => {
+    shutdownSettings();
     await shutdownDb();
     logger.info('Server shutting down gracefully.');
     process.exit(0);

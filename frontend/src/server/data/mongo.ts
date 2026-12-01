@@ -322,19 +322,6 @@ export async function findWritingTaskById(id: string): Promise<WritingTask> {
 }
 
 /** Check if a writing task exists in the database by its database ID. */
-export async function checkWritingTaskDbIdExists(
-  dbid: string
-): Promise<boolean> {
-  const collection = await writingTasksCollection();
-  if (!ObjectId.isValid(dbid) || dbid.length !== 24) {
-    throw new ReferenceError(`Writing Task ${dbid} not found.`);
-  }
-  const id = new ObjectId(dbid);
-  const count = await collection.countDocuments({ _id: id }, { limit: 1 });
-  return count > 0;
-}
-
-/** Check if a writing task exists in the database by its database ID. */
 export async function checkWritingTaskIdExists(id: string): Promise<boolean> {
   const collection = await writingTasksCollection();
   const count = await collection.countDocuments(

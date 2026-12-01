@@ -27,30 +27,6 @@ export class SelectionTooLargeError extends Error {
 }
 
 /**
- * Checks the HTTP response for errors and returns the corresponding error data.
- * @param response HTTP response object.
- * @returns null.
- * @throws InputTooLargeError if the response status is 413.
- * @throws ServiceUnavailableError if the response status is 502, 503, or 504.
- * @throws Error for other non-OK responses.
- */
-export function checkReviewResponse(response: Response): Optional<ErrorData> {
-  if (!response.ok) {
-    switch (response.status) {
-      case 413:
-        throw new InputTooLargeError("TOO_LARGE");
-      case 502:
-      case 503:
-      case 504:
-        throw new ServiceUnavailableError("SERVICE_UNAVAILABLE");
-      default:
-        throw new Error("UNKNOWN_ERROR", { cause: response.statusText });
-    }
-  }
-  return null;
-}
-
-/**
  * Component for displaying tool errors.
  * @param param0.tool - The tool result containing error information.
  * @returns

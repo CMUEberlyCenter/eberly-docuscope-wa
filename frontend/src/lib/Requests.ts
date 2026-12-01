@@ -1,5 +1,5 @@
 /** Optional language settings used in service requests. */
-export interface LanguageSettingsRequest {
+interface LanguageSettingsRequest {
   user_lang?: string;
   target_lang?: string;
 }
@@ -7,13 +7,6 @@ export interface LanguageSettingsRequest {
 interface LtikRequest {
   ltik?: string;
 }
-
-/** Assess a single expectation request. */
-// export interface AssessExpectationRequest extends LanguageSettingsRequest {
-//   text: string;
-//   expectation: string;
-//   description: string;
-// }
 
 /** Notes to prose request. */
 export interface NotesRequest extends LanguageSettingsRequest, LtikRequest {

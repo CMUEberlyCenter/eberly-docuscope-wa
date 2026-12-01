@@ -1,4 +1,3 @@
-import { enhance } from '@universal-middleware/core';
 import { watch } from 'fs';
 import { readFile } from 'fs/promises';
 import { DEFAULT, type Settings } from '../lib/ToolSettings';
@@ -45,15 +44,3 @@ export async function watchSettings(settingsPath = TOOL_SETTINGS_PATH) {
   );
   return () => settings.close();
 }
-
-/** Middleware to add tool settings to the request context. */
-export const toolSettingsMiddleware = enhance(
-  async (_request, context, _runtime) => {
-    const settings = await getSettings();
-    return { ...context, settings };
-  },
-  {
-    name: 'myprose:toolSettingsMiddleware',
-    method: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  }
-);

@@ -11,20 +11,12 @@ import { Translation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
 import { ReviewButtonToolbar } from "./ReviewButtonToolbar";
 
-// The big picture tools as referenced in the writing task database. The "term_matrix" tool is used for the "topical_progression" tool in the UI.
-export type WritingTypeBigPictureTool =
-  | "expectations"
-  | "lines_of_arguments"
-  | "logical_flow"
-  | "prominent_topics"
-  | "term_matrix";
-
 export type BigPictureTool =
   | "expectations"
   | "lines_of_arguments"
   | "logical_flow"
   | "prominent_topics"
-  | "topical_progression";
+  | "topical_progression"; // as "term_matrix" in WTD
 
 export const BigPictureButtonToolbar: FC<{
   activeTool: BigPictureTool | null;
