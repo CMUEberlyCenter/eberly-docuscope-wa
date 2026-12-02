@@ -1,7 +1,13 @@
 import { type WritingTask, isWritingTask } from "#/lib/WritingTask";
 import { faArrowLeft, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { type ChangeEvent, type FC, useCallback, useState } from "react";
+import {
+  type ChangeEvent,
+  type FC,
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
 import {
   Button,
   CloseButton,
@@ -39,6 +45,10 @@ const SelectWritingTask: FC<ModalProps> = ({ show, onHide, ...props }) => {
   const [custom, setCustom] = useState<WritingTask | null>(null);
   const [showFile, setShowFile] = useState(false);
   const [data, setData] = useState<WritingTask[]>([]); // filtered list of tasks.
+  const sortedTasks = useMemo(
+    () => data.toSorted((a, b) => a.info.name.localeCompare(b.info.name)),
+    [data]
+  );
   const [showDetails, setShowDetails] = useState(false);
   const [includeDetails, setIncludeDetails] = useState(false);
 
@@ -114,18 +124,16 @@ const SelectWritingTask: FC<ModalProps> = ({ show, onHide, ...props }) => {
             />
             <div className="w-100 h-0">
               <ListGroup className="overflow-auto w-100 mh-100">
-                {data
-                  .toSorted((a, b) => a.info.name.localeCompare(b.info.name))
-                  .map((task) => (
-                    <ListGroup.Item
-                      key={task.info.name}
-                      active={selected === task}
-                      action
-                      onClick={() => setSelected(task)}
-                    >
-                      {task.info.name}
-                    </ListGroup.Item>
-                  ))}
+                {sortedTasks.map((task) => (
+                  <ListGroup.Item
+                    key={task.info.name}
+                    active={selected === task}
+                    action
+                    onClick={() => setSelected(task)}
+                  >
+                    {task.info.name}
+                  </ListGroup.Item>
+                ))}
                 {custom && (
                   <ListGroup.Item
                     action

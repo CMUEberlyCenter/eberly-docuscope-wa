@@ -1,4 +1,3 @@
-import { viewPaths } from '@better-auth-ui/core';
 import { organizationPlugin } from '@better-auth-ui/core/plugins/organization';
 import { redirect, render } from 'vike/abort';
 import { PageContextServer } from 'vike/types';

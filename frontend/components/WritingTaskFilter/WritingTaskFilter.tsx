@@ -15,6 +15,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -22,6 +23,7 @@ import { Button, FloatingLabel, Form, InputGroup } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 const sep = ":";
+const EMPTY_TASKS: WritingTask[] = [];
 const hasPrefix = (prefix: string, key: string) =>
   key.startsWith(`${prefix}${sep}`) &&
   key.substring(prefix.length + sep.length).length > 0;
@@ -48,18 +50,23 @@ const CategoryKeywords: FC<CategoryKeywordsProps> = ({
   selectAll,
   selectNone,
 }) => {
-  const hasCategoryPrefix = (key: string) => hasPrefix(prefix, key);
-  const keys = new Set(keywords.filter(hasCategoryPrefix));
-  const active = new Set(activeKeywords.filter(hasCategoryPrefix));
-  const allSelected = () => keys.symmetricDifference(active).size === 0;
+  const { categoryKeywords, keys } = useMemo(() => {
+    const categoryKeywords = keywords.filter((key) => hasPrefix(prefix, key));
+    return { categoryKeywords, keys: new Set(categoryKeywords) };
+  }, [keywords, prefix]);
+  const active = useMemo(
+    () => new Set(activeKeywords.filter((key) => hasPrefix(prefix, key))),
+    [activeKeywords, prefix]
+  );
+  const allSelected = keys.symmetricDifference(active).size === 0;
   const ref = useRef<HTMLInputElement>(null);
   if (ref.current) {
-    ref.current.indeterminate = active.size > 0 && !allSelected();
+    ref.current.indeterminate = active.size > 0 && !allSelected;
   }
   const id = useId();
 
   return (
-    <section className="my-3">
+    <section className="tw:my-3 tw:ms-1">
       <header>
         <Form.Check
           id={`${id}-${prefix}-checkbox-all`}
@@ -67,21 +74,21 @@ const CategoryKeywords: FC<CategoryKeywordsProps> = ({
           label={title}
           className="fs-6 fw-semibold"
           key={`${id}-checkbox-all`}
-          checked={allSelected()}
+          checked={allSelected}
           ref={ref}
-          onChange={() => (allSelected() ? selectNone() : selectAll())}
+          onChange={() => (allSelected ? selectNone() : selectAll())}
         />
       </header>
       <Form>
-        {keywords.filter(hasCategoryPrefix).map((key, i) => (
+        {categoryKeywords.map((key, i) => (
           <Form.Check
             id={`${id}-${prefix}-checkbox-${i}`}
             type="checkbox"
             label={getKeyword(prefix, key)}
-            className="ms-4"
+            className="tw:ms-5"
             data-keyword={key}
             key={`${id}-${key}`}
-            checked={activeKeywords.includes(key)}
+            checked={active.has(key)}
             onChange={() => toggle(key)}
           />
         ))}
@@ -96,18 +103,30 @@ type WritingTaskFilterProps = {
 } & HTMLProps<HTMLDivElement>;
 
 export const WritingTaskFilter: FC<WritingTaskFilterProps> = ({
-  tasks = [],
+  tasks = EMPTY_TASKS,
   update,
   ...props
 }) => {
   const { t } = useTranslation();
-  const keywords = extractKeywords(tasks);
-  const groups = groupByCategory(keywords);
+  const { keywords, groups } = useMemo(() => {
+    const keywords = extractKeywords(tasks);
+    return { keywords, groups: groupByCategory(keywords) };
+  }, [tasks]);
+  const categoryPrefixes = useMemo(
+    () =>
+      Object.keys(groups)
+        .filter((prefix) => prefix !== "domain")
+        .toSorted((a, b) =>
+          t(`select_task.${a}`).localeCompare(t(`select_task.${b}`))
+        ),
+    [groups, t]
+  );
 
   const [search, setSearch] = useState<string>("");
   const [activeKeywords, setActiveKeywords] = useState<string[]>([]);
 
   useEffect(() => {
+    const term = search.toLowerCase();
     update?.(
       tasks
         ?.filter(
@@ -116,7 +135,6 @@ export const WritingTaskFilter: FC<WritingTaskFilterProps> = ({
         )
         .filter((task) => {
           if (!search) return true;
-          const term = search.toLowerCase();
           if (
             task.info.keywords?.some((key) => key.toLowerCase().includes(term))
           )
@@ -182,23 +200,18 @@ export const WritingTaskFilter: FC<WritingTaskFilterProps> = ({
           <FontAwesomeIcon icon={faX} />
         </Button>
       </InputGroup>
-      {Object.keys(groups)
-        .filter((prefix) => prefix !== "domain")
-        .toSorted((a, b) =>
-          t(`select_task.${a}`).localeCompare(t(`select_task.${b}`))
-        )
-        .map((prefix) => (
-          <CategoryKeywords
-            key={prefix}
-            prefix={prefix}
-            title={t(`select_task.${prefix}`)}
-            keywords={keywords}
-            activeKeywords={activeKeywords}
-            toggle={toggle}
-            selectAll={() => selectAll(prefix)}
-            selectNone={() => selectNone(prefix)}
-          />
-        ))}
+      {categoryPrefixes.map((prefix) => (
+        <CategoryKeywords
+          key={prefix}
+          prefix={prefix}
+          title={t(`select_task.${prefix}`)}
+          keywords={keywords}
+          activeKeywords={activeKeywords}
+          toggle={toggle}
+          selectAll={() => selectAll(prefix)}
+          selectNone={() => selectNone(prefix)}
+        />
+      ))}
       {groups.domain && (
         <FloatingLabel label={t("select_task.domain")}>
           <select
