@@ -27,7 +27,7 @@ import { sendEmail } from './email';
 export const auth = betterAuth({
   database: mongodbAdapter(await getDb()),
   baseURL: LTI_HOSTNAME.toString(),
-  emailAndPassword: {
+  /*emailAndPassword: {
     // disableSignUp: true, // TODO: also requires changes in Signin and auth/+guard
     enabled: true,
     requireEmailVerification: true,
@@ -68,10 +68,10 @@ export const auth = betterAuth({
         html: `<p>Click the link to verify your email: <a href="${url}">${url}</a></p>`,
       });
     },
-  },
+  },*/
   plugins: [
     admin(),
-    username(),
+    // username(),
     i18n({ translations: locales }),
     haveIBeenPwned({
       enabled: process.env.NODE_ENV === 'production',

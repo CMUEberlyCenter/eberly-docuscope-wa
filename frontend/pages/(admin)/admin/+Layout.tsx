@@ -1,3 +1,4 @@
+import { OrganizationSwitcher } from "#components/auth/organization/organization-switcher.tsx";
 import { UserButton } from "#components/auth/user/user-button.tsx";
 import { Logo } from "#components/Logo/Logo";
 import { FC, ReactNode, useId } from "react";
@@ -66,6 +67,12 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
                 href="/admin/users"
               >
                 {t("users.tab")}
+              </Nav.Link>
+              <Nav.Link
+                active={urlPathname === "/admin/organizations"}
+                href="/admin/organizations"
+              >
+                {t("organizations.tab")}
               </Nav.Link>
             </Nav>
           </Navbar.Collapse>
