@@ -1,17 +1,14 @@
 import { cleanAndRepairSentenceData } from "#/lib/OnTopicData";
 import { isErrorData } from "#/lib/ReviewResponse";
-import Icon from "#assets/icons/sentence_density_icon.svg?react";
 import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { SafeHTML } from "#components/SafeHTML/SafeHTML";
 import classNames from "classnames";
-import { type FC, type HTMLProps, useEffect, useReducer } from "react";
-import { type ButtonProps } from "react-bootstrap";
-import { Translation, useTranslation } from "react-i18next";
+import { type FC, type HTMLProps, useEffect, useMemo, useReducer } from "react";
+import { useTranslation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import { useOnTopicData } from "../ReviewContext/OnTopicDataContext";
 import { ReviewToolCard } from "../ReviewContext/ReviewContext";
-import { ToolButton } from "../ToolButton/ToolButton";
 import "./Sentences.scss";
 
 /**
@@ -32,22 +29,6 @@ function highlightSentence(aParagraphIndex: number, aSentenceIndex: number) {
   element?.classList.add("highlight", "highlight-0");
   element?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
-
-/** Button component for selecting the Sentences tool. */
-export const SentencesButton: FC<ButtonProps> = (props) => {
-  return (
-    <Translation ns={["review", "instructions"]}>
-      {(t) => (
-        <ToolButton
-          {...props}
-          title={t("sentences.title")}
-          tooltip={t("sentence_density_scope_note")}
-          icon={<Icon />}
-        />
-      )}
-    </Translation>
-  );
-};
 
 type SentenceIconProps = HTMLProps<HTMLSpanElement>;
 /** Icons component for topic text, a square. */
@@ -102,9 +83,13 @@ export const Sentences: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { mutate } = mutation ?? {};
   const [document] = useFileText();
   const { t } = useTranslation("review");
-  const htmlSentences = !isErrorData(review)
-    ? cleanAndRepairSentenceData(review?.response)
-    : null;
+  const htmlSentences = useMemo(
+    () =>
+      !isErrorData(review)
+        ? cleanAndRepairSentenceData(review?.response)
+        : null,
+    [review]
+  );
   const [selected, dispatch] = useReducer(
     (
       state: { paragraph: number; sentence: number; details: string | null },

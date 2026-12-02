@@ -2,7 +2,6 @@ import {
   type Claim as ClaimProps,
   LinesOfArgumentsData,
 } from "#/lib/ReviewResponse";
-import Icon from "#assets/icons/list_arguments_icon.svg?react";
 import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import classNames from "classnames";
@@ -15,12 +14,7 @@ import {
   useId,
   useState,
 } from "react";
-import {
-  Accordion,
-  type AccordionProps,
-  Alert,
-  type ButtonProps,
-} from "react-bootstrap";
+import { Accordion, type AccordionProps, Alert } from "react-bootstrap";
 import type {
   AccordionEventKey,
   AccordionSelectCallback,
@@ -38,7 +32,6 @@ import {
   ReviewFetch,
   useReview,
 } from "../ReviewContext/createReviewDataContext";
-import { ToolButton } from "../ToolButton/ToolButton";
 
 export const LinesOfArgumentsContext = createContext<
   ReviewDataContext<LinesOfArgumentsData>
@@ -55,22 +48,6 @@ export const LinesOfArgumentsReviewProvider: FC<{
     >
       {children}
     </LinesOfArgumentsContext>
-  );
-};
-
-/** Button component for selecting the Lines Of Arguments tool. */
-export const LinesOfArgumentsButton: FC<ButtonProps> = (props) => {
-  return (
-    <Translation ns={["review", "instructions"]}>
-      {(t) => (
-        <ToolButton
-          {...props}
-          title={t("review:lines_of_arguments.title")}
-          tooltip={t("instructions:lines_of_arguments_scope_note")}
-          icon={<Icon />}
-        />
-      )}
-    </Translation>
   );
 };
 

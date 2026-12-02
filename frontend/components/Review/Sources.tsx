@@ -1,11 +1,9 @@
 import { SourcesData } from "#/lib/ReviewResponse";
-import Icon from "#assets/icons/sources_icon.svg?react";
 import { AlertIcon } from "#components/AlertIcon/AlertIcon";
 import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
-import { ToolButton } from "#components/ToolButton/ToolButton";
 import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import { createContext, use, useEffect, type FC, type HTMLProps } from "react";
-import { Accordion, Alert, ButtonProps } from "react-bootstrap";
+import { Accordion, Alert } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
@@ -35,21 +33,6 @@ export const SourcesReviewProvider: FC<{
     <SourcesContext value={{ review, pending, taggedDocument, mutation }}>
       {children}
     </SourcesContext>
-  );
-};
-
-export const SourcesButton: FC<ButtonProps> = (props) => {
-  return (
-    <Translation ns={["review", "instructions"]}>
-      {(t) => (
-        <ToolButton
-          {...props}
-          title={t("review:sources.title")}
-          tooltip={t("instructions:sources_scope_note")}
-          icon={<Icon />}
-        />
-      )}
-    </Translation>
   );
 };
 

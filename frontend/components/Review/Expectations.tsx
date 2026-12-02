@@ -14,7 +14,6 @@ import {
   WritingTask,
   type Rule,
 } from "#/lib/WritingTask";
-import Icon from "#assets/icons/expectations_icon.svg?react";
 import { ToolContainer } from "#components/ToolContainer/ToolContainer";
 import {
   faCircleExclamation,
@@ -33,16 +32,12 @@ import {
   type FC,
   type HTMLProps,
 } from "react";
-import {
-  Accordion,
-  type AccordionItemProps,
-  type ButtonProps,
-} from "react-bootstrap";
+import { Accordion, type AccordionItemProps } from "react-bootstrap";
 import type {
   AccordionEventKey,
   AccordionSelectCallback,
 } from "react-bootstrap/AccordionContext";
-import { Translation, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
@@ -50,27 +45,10 @@ import { ReviewErrorData } from "../ErrorHandler/ErrorHandler";
 import { useFileText } from "../FileUpload/FileTextContext";
 import { LoadingSmall } from "../Loading/LoadingSmall";
 import { ReviewReset, useReviewDispatch } from "../ReviewContext/ReviewContext";
-import { ToolButton } from "../ToolButton/ToolButton";
 import { ToolHeader } from "../ToolHeader/ToolHeader";
 import { useWritingTask } from "../WritingTaskContext/WritingTaskContext";
 import style from "./Expectations.module.scss";
 import { onGrade } from "./Expectations.telefunc";
-
-/** Button component to use for selecting the Content Expectations tool. */
-export const ExpectationsButton: FC<ButtonProps> = (props) => {
-  return (
-    <Translation ns={["review", "instructions"]}>
-      {(t) => (
-        <ToolButton
-          {...props}
-          title={t("expectations.title")}
-          tooltip={t("instructions:expectations_scope_note")}
-          icon={<Icon />}
-        />
-      )}
-    </Translation>
-  );
-};
 
 type ExpectationMutationProps = {
   expectation: Rule;

@@ -1,5 +1,4 @@
 import { ProminentTopicsData } from "#/lib/ReviewResponse";
-import Icon from "#assets/icons/list_key_ideas_icon.svg?react";
 import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import classNames from "classnames";
@@ -11,9 +10,10 @@ import {
   useEffect,
   useState,
 } from "react";
-import { Accordion, Alert, type ButtonProps } from "react-bootstrap";
+import { Accordion, Alert } from "react-bootstrap";
 import type { AccordionEventKey } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
+import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import {
@@ -25,8 +25,6 @@ import {
   ReviewFetch,
   useReview,
 } from "../ReviewContext/createReviewDataContext";
-import { ToolButton } from "../ToolButton/ToolButton";
-import { usePageContext } from "vike-react/usePageContext";
 
 export const ProminentTopicsContext = createContext<
   ReviewDataContext<ProminentTopicsData>
@@ -43,22 +41,6 @@ export const ProminentTopicsReviewProvider: FC<{
     >
       {children}
     </ProminentTopicsContext>
-  );
-};
-
-/** Button component for selecting the Prominent Topics tool. */
-export const ProminentTopicsButton: FC<ButtonProps> = (props) => {
-  return (
-    <Translation ns={["review", "instructions"]}>
-      {(t) => (
-        <ToolButton
-          {...props}
-          title={t("review:prominent_topics.title")}
-          tooltip={t("instructions:prominent_topics_scope_note")}
-          icon={<Icon />}
-        />
-      )}
-    </Translation>
   );
 };
 

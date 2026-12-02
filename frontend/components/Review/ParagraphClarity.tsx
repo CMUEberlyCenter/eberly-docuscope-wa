@@ -1,5 +1,4 @@
 import { ParagraphClarityData } from "#/lib/ReviewResponse";
-import Icon from "#assets/icons/paragraph_clarity_icon.svg?react";
 import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import {
@@ -10,7 +9,7 @@ import {
   useEffect,
   useId,
 } from "react";
-import { Accordion, type ButtonProps } from "react-bootstrap";
+import { Accordion } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
@@ -24,7 +23,6 @@ import {
   ReviewFetch,
   useReview,
 } from "../ReviewContext/createReviewDataContext";
-import { ToolButton } from "../ToolButton/ToolButton";
 
 export const ParagraphClarityContext = createContext<
   ReviewDataContext<ParagraphClarityData>
@@ -41,22 +39,6 @@ export const ParagraphClarityReviewProvider: FC<{
     >
       {children}
     </ParagraphClarityContext>
-  );
-};
-
-/** Button component for selecting the Paragraph Clarity tool. */
-export const ParagraphClarityButton: FC<ButtonProps> = (props) => {
-  return (
-    <Translation ns={["review", "instructions"]}>
-      {(t) => (
-        <ToolButton
-          {...props}
-          title={t("review:paragraph_clarity.title")}
-          tooltip={t("instructions:paragraph_clarity_scope_note")}
-          icon={<Icon />}
-        />
-      )}
-    </Translation>
   );
 };
 

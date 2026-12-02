@@ -1,5 +1,4 @@
 import { LogicalFlowData } from "#/lib/ReviewResponse";
-import Icon from "#assets/icons/global_coherence_icon.svg?react";
 import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import {
@@ -10,7 +9,7 @@ import {
   useEffect,
   useId,
 } from "react";
-import { Accordion, type ButtonProps } from "react-bootstrap";
+import { Accordion } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
 import { navigate } from "vike/client/router";
@@ -24,7 +23,6 @@ import {
   ReviewFetch,
   useReview,
 } from "../ReviewContext/createReviewDataContext";
-import { ToolButton } from "../ToolButton/ToolButton";
 
 export const LogicalFlowContext = createContext<
   ReviewDataContext<LogicalFlowData>
@@ -35,22 +33,6 @@ export const LogicalFlowReviewProvider: FC<{
 }> = ({ children, fetchFunction }) => {
   const review = useReview<LogicalFlowData>("logical_flow", fetchFunction);
   return <LogicalFlowContext value={review}>{children}</LogicalFlowContext>;
-};
-
-/** Button component for selecting the Logical Flow tool. */
-export const LogicalFlowButton: FC<ButtonProps> = (props) => {
-  return (
-    <Translation ns={["review", "instructions"]}>
-      {(t) => (
-        <ToolButton
-          {...props}
-          title={t("review:logical_flow.title")}
-          tooltip={t("instructions:logical_flow_scope_note")}
-          icon={<Icon />}
-        />
-      )}
-    </Translation>
-  );
 };
 
 /** Logical Flow review tool component. */

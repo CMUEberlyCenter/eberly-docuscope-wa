@@ -1,5 +1,5 @@
 import DOMPurify from "isomorphic-dompurify";
-import { FC, HTMLProps } from "react";
+import { FC, HTMLProps, useMemo } from "react";
 
 type SafeHTMLProps = {
   /** The HTML string to be rendered. */
@@ -19,7 +19,10 @@ type SafeHTMLProps = {
  * @param props... - Additional props to be set on the div element.
  */
 export const SafeHTML: FC<SafeHTMLProps> = ({ html, ...props }) => {
-  const sanitizedHTML = DOMPurify.sanitize(html, { RETURN_TRUSTED_TYPE: true });
+  const sanitizedHTML = useMemo(
+    () => DOMPurify.sanitize(html, { RETURN_TRUSTED_TYPE: true }),
+    [html]
+  );
   return (
     <div
       {...props}

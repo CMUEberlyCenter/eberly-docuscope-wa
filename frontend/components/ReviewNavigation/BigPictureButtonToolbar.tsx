@@ -1,15 +1,96 @@
-import { ExpectationsButton } from "#components/Review/Expectations";
-import { LinesOfArgumentsButton } from "#components/Review/LinesOfArguments";
-import { LogicalFlowButton } from "#components/Review/LogicalFlow";
-import { ProminentTopicsButton } from "#components/Review/ProminentTopics";
-import { TopicalProgressionButton } from "#components/Review/TopicalProgression";
+import ExpectationsIcon from "#assets/icons/expectations_icon.svg?react";
+import LogicalFlowIcon from "#assets/icons/global_coherence_icon.svg?react";
+import LinesOfArgumentsIcon from "#assets/icons/list_arguments_icon.svg?react";
+import ProminentTopicsIcon from "#assets/icons/list_key_ideas_icon.svg?react";
+import TopicalProgressionIcon from "#assets/icons/topical_progression_icon.svg?react";
+import { ToolButton } from "#components/ToolButton/ToolButton.tsx";
 import { isEnabled, WritingTask } from "#lib/WritingTask";
 import { FC } from "react";
-import { Tooltip } from "react-bootstrap";
+import { type ButtonProps, Tooltip } from "react-bootstrap";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import { Translation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
 import { ReviewButtonToolbar } from "./ReviewButtonToolbar";
+
+/** Button component to use for selecting the Content Expectations tool. */
+const ExpectationsButton: FC<ButtonProps> = (props) => {
+  return (
+    <Translation ns={["review", "instructions"]}>
+      {(t) => (
+        <ToolButton
+          {...props}
+          title={t("expectations.title")}
+          tooltip={t("instructions:expectations_scope_note")}
+          icon={<ExpectationsIcon />}
+        />
+      )}
+    </Translation>
+  );
+};
+
+/** Button component for selecting the Lines Of Arguments tool. */
+const LinesOfArgumentsButton: FC<ButtonProps> = (props) => {
+  return (
+    <Translation ns={["review", "instructions"]}>
+      {(t) => (
+        <ToolButton
+          {...props}
+          title={t("review:lines_of_arguments.title")}
+          tooltip={t("instructions:lines_of_arguments_scope_note")}
+          icon={<LinesOfArgumentsIcon />}
+        />
+      )}
+    </Translation>
+  );
+};
+
+/** Button component for selecting the Logical Flow tool. */
+const LogicalFlowButton: FC<ButtonProps> = (props) => {
+  return (
+    <Translation ns={["review", "instructions"]}>
+      {(t) => (
+        <ToolButton
+          {...props}
+          title={t("review:logical_flow.title")}
+          tooltip={t("instructions:logical_flow_scope_note")}
+          icon={<LogicalFlowIcon />}
+        />
+      )}
+    </Translation>
+  );
+};
+
+/** Button component for selecting the Prominent Topics tool. */
+const ProminentTopicsButton: FC<ButtonProps> = (props) => {
+  return (
+    <Translation ns={["review", "instructions"]}>
+      {(t) => (
+        <ToolButton
+          {...props}
+          title={t("review:prominent_topics.title")}
+          tooltip={t("instructions:prominent_topics_scope_note")}
+          icon={<ProminentTopicsIcon />}
+        />
+      )}
+    </Translation>
+  );
+};
+
+/** Button component for selecting the Topical Progression tool. */
+const TopicalProgressionButton: FC<ButtonProps> = (props) => {
+  return (
+    <Translation ns={["review", "instructions"]}>
+      {(t) => (
+        <ToolButton
+          {...props}
+          title={t("review:organization.title")}
+          tooltip={t("instructions:term_matrix_scope_note")}
+          icon={<TopicalProgressionIcon />}
+        />
+      )}
+    </Translation>
+  );
+};
 
 export type BigPictureTool =
   | "expectations"

@@ -2,7 +2,6 @@ import {
   ProfessionalToneData,
   type ProfessionalToneOutput,
 } from "#/lib/ReviewResponse";
-import Icon from "#assets/icons/professional_tone_icon.svg?react";
 import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
 import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import {
@@ -15,12 +14,7 @@ import {
   useId,
   useState,
 } from "react";
-import {
-  Accordion,
-  type AccordionProps,
-  Alert,
-  type ButtonProps,
-} from "react-bootstrap";
+import { Accordion, type AccordionProps, Alert } from "react-bootstrap";
 import {
   AccordionEventKey,
   AccordionSelectCallback,
@@ -37,7 +31,6 @@ import {
   ReviewFetch,
   useReview,
 } from "../ReviewContext/createReviewDataContext";
-import { ToolButton } from "../ToolButton/ToolButton";
 
 export const ProfessionalToneContext = createContext<
   ReviewDataContext<ProfessionalToneData>
@@ -54,22 +47,6 @@ export const ProfessionalToneReviewProvider: FC<{
     >
       {children}
     </ProfessionalToneContext>
-  );
-};
-
-/** Button component for selecting the Professional Tone tool. */
-export const ProfessionalToneButton: FC<ButtonProps> = (props) => {
-  return (
-    <Translation ns={["review", "instructions"]}>
-      {(t) => (
-        <ToolButton
-          {...props}
-          title={t("review:professional_tone.title")}
-          tooltip={t("instructions:professional_tone_scope_note")}
-          icon={<Icon />}
-        />
-      )}
-    </Translation>
   );
 };
 
