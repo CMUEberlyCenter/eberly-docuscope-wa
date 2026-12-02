@@ -22,5 +22,6 @@ export const guard = async ({
   if (!validOrganizationPaths.has(routeParams.view)) {
     throw render(404, `Invalid organization view: ${routeParams.view}`);
   }
-  return;
+  throw render(404);
+  // return;
 };

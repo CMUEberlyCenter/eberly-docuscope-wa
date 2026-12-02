@@ -1,4 +1,3 @@
-import { OrganizationSwitcher } from "#components/auth/organization/organization-switcher.tsx";
 import { UserButton } from "#components/auth/user/user-button.tsx";
 import { Logo } from "#components/Logo/Logo";
 import { FC, ReactNode, useId } from "react";
@@ -10,7 +9,6 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
   const { t } = useTranslation("admin");
   const id = useId();
   const { urlPathname } = usePageContext();
-  // pageContext.urlParsed.pathname
   return (
     <main className="container-fluid vh-100 w-100 d-flex flex-column align-items-stretch overflow-none">
       <Navbar>
@@ -68,12 +66,12 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
               >
                 {t("users.tab")}
               </Nav.Link>
-              <Nav.Link
+              {/* <Nav.Link
                 active={urlPathname === "/admin/organizations"}
                 href="/admin/organizations"
               >
                 {t("organizations.tab")}
-              </Nav.Link>
+              </Nav.Link> */}
             </Nav>
           </Navbar.Collapse>
           <div>

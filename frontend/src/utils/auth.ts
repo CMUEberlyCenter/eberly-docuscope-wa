@@ -6,22 +6,16 @@ import {
   ADMIN_USERNAME,
   LTI_HOSTNAME,
 } from '#server/settings.ts';
-import { OrganizationInvitationEmail } from '@better-auth-ui/react/email';
 import { i18n, locales } from '@better-auth/i18n';
-import { render } from '@react-email/render';
 import {
   enhance,
   Get,
   MiddlewareOrder,
   UniversalHandler,
 } from '@universal-middleware/core';
-import { betterAuth, User } from 'better-auth';
+import { betterAuth } from 'better-auth';
 import { mongodbAdapter } from 'better-auth/adapters/mongodb';
-import { haveIBeenPwned, organization } from 'better-auth/plugins';
 import { admin } from 'better-auth/plugins/admin';
-import { username } from 'better-auth/plugins/username';
-import { createElement } from 'react';
-import { sendEmail } from './email';
 // import { OrganizationInvitationEmail } from '#components/auth/email/organization-invitation.tsx';
 
 export const auth = betterAuth({
@@ -73,7 +67,7 @@ export const auth = betterAuth({
     admin(),
     // username(),
     i18n({ translations: locales }),
-    haveIBeenPwned({
+    /* haveIBeenPwned({
       enabled: process.env.NODE_ENV === 'production',
     }),
     organization({
@@ -108,7 +102,7 @@ export const auth = betterAuth({
           html,
         });
       },
-    }),
+    }), */
   ],
   socialProviders: {
     google: {
