@@ -1,12 +1,8 @@
 import { SourcesData } from "#/lib/ReviewResponse";
 import { AlertIcon } from "#components/AlertIcon/AlertIcon";
-import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
-import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
-import { createContext, use, useEffect, type FC, type HTMLProps } from "react";
+import { createContext, use, type FC, type HTMLProps } from "react";
 import { Accordion, Alert } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
-import { usePageContext } from "vike-react/usePageContext";
-import { navigate } from "vike/client/router";
 import {
   ReviewToolCard,
   useReviewDispatch,
@@ -16,6 +12,10 @@ import {
   ReviewFetch,
   useReview,
 } from "../ReviewContext/createReviewDataContext";
+import {
+  useReviewDocument,
+  useTaggedReviewDocument,
+} from "../ReviewContext/useReviewLifecycle";
 
 export const SourcesContext = createContext<ReviewDataContext<SourcesData>>({
   review: null,
@@ -39,33 +39,10 @@ export const SourcesReviewProvider: FC<{
 /** Sources review tool component. */
 export const Sources: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { review, pending, taggedDocument, mutation } = use(SourcesContext);
-  const {
-    urlParsed: { searchOriginal },
-  } = usePageContext();
-  const searchParams = searchOriginal || "";
-  const { mutate } = mutation ?? {};
-  const [document] = useFileText();
-  const [{ task: writing_task }] = useWritingTask();
   const dispatch = useReviewDispatch();
   const { t } = useTranslation("review");
-  useEffect(() => {
-    if (taggedDocument) {
-      dispatch({ type: "update", sentences: taggedDocument });
-    }
-  }, [taggedDocument, dispatch]);
-  useEffect(() => {
-    if (document) {
-      mutate?.({ document, writing_task });
-    } else {
-      navigate(`..${searchParams}`);
-    }
-    return () => {
-      if (mutate) {
-        dispatch({ type: "unset" });
-        dispatch({ type: "remove" });
-      }
-    };
-  }, [document, mutate, writing_task, dispatch, searchParams]);
+  useTaggedReviewDocument(taggedDocument);
+  useReviewDocument(mutation?.mutate);
   return (
     <ReviewToolCard
       title={t("sources.title")}

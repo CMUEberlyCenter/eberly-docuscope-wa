@@ -2,15 +2,12 @@ import {
   ProfessionalToneData,
   type ProfessionalToneOutput,
 } from "#/lib/ReviewResponse";
-import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
-import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import {
   createContext,
   type FC,
   type HTMLProps,
   use,
   useCallback,
-  useEffect,
   useId,
   useState,
 } from "react";
@@ -20,8 +17,6 @@ import {
   AccordionSelectCallback,
 } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
-import { usePageContext } from "vike-react/usePageContext";
-import { navigate } from "vike/client/router";
 import {
   ReviewToolCard,
   useReviewDispatch,
@@ -31,6 +26,10 @@ import {
   ReviewFetch,
   useReview,
 } from "../ReviewContext/createReviewDataContext";
+import {
+  useReviewDocument,
+  useTaggedReviewDocument,
+} from "../ReviewContext/useReviewLifecycle";
 
 export const ProfessionalToneContext = createContext<
   ReviewDataContext<ProfessionalToneData>
@@ -101,18 +100,10 @@ const SentenceToneIssues: FC<
 
 /** Professional Tone review tool component. */
 export const ProfessionalTone: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const {
-    urlParsed: { searchOriginal },
-  } = usePageContext();
-  const searchParams = searchOriginal || "";
   const { review, pending, taggedDocument, mutation } = use(
     ProfessionalToneContext
   );
-  const mutate = mutation?.mutate;
-  const [document] = useFileText();
-  const [{ task: writing_task }] = useWritingTask();
   const { t } = useTranslation("review");
-  const dispatch = useReviewDispatch();
   const [current, setCurrent] = useState<AccordionEventKey>(null);
   const onSelect: AccordionSelectCallback = useCallback(
     (eventKey: AccordionEventKey) => {
@@ -120,24 +111,8 @@ export const ProfessionalTone: FC<HTMLProps<HTMLDivElement>> = (props) => {
     },
     []
   );
-  useEffect(() => {
-    if (taggedDocument) {
-      dispatch({ type: "update", sentences: taggedDocument });
-    }
-  }, [taggedDocument, dispatch]);
-  useEffect(() => {
-    if (document) {
-      mutate?.({ document, writing_task });
-    } else {
-      navigate(`..${searchParams}`);
-    }
-    return () => {
-      if (mutate) {
-        dispatch({ type: "unset" });
-        dispatch({ type: "remove" });
-      }
-    };
-  }, [document, mutate, writing_task, dispatch, searchParams]);
+  useTaggedReviewDocument(taggedDocument);
+  useReviewDocument(mutation?.mutate);
 
   return (
     <ReviewToolCard

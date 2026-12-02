@@ -1,6 +1,4 @@
 import { ProminentTopicsData } from "#/lib/ReviewResponse";
-import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
-import { useWritingTask } from "#components/WritingTaskContext/WritingTaskContext.tsx";
 import classNames from "classnames";
 import {
   createContext,
@@ -13,8 +11,6 @@ import {
 import { Accordion, Alert } from "react-bootstrap";
 import type { AccordionEventKey } from "react-bootstrap/AccordionContext";
 import { Translation, useTranslation } from "react-i18next";
-import { usePageContext } from "vike-react/usePageContext";
-import { navigate } from "vike/client/router";
 import { AlertIcon } from "../AlertIcon/AlertIcon";
 import {
   ReviewToolCard,
@@ -25,6 +21,10 @@ import {
   ReviewFetch,
   useReview,
 } from "../ReviewContext/createReviewDataContext";
+import {
+  useReviewDocument,
+  useTaggedReviewDocument,
+} from "../ReviewContext/useReviewLifecycle";
 
 export const ProminentTopicsContext = createContext<
   ReviewDataContext<ProminentTopicsData>
@@ -46,24 +46,13 @@ export const ProminentTopicsReviewProvider: FC<{
 
 /** Component for displaying results of Key Ideas review results. */
 export const ProminentTopics: FC<HTMLProps<HTMLDivElement>> = (props) => {
-  const {
-    urlParsed: { searchOriginal },
-  } = usePageContext();
-  const searchParams = searchOriginal || "";
   const { review, pending, taggedDocument, mutation } = use(
     ProminentTopicsContext
   );
-  const mutate = mutation?.mutate;
-  const [document] = useFileText();
-  const [{ task: writing_task }] = useWritingTask();
   const { t } = useTranslation("review");
   const dispatch = useReviewDispatch();
   const [current, setCurrent] = useState<AccordionEventKey>(null);
-  useEffect(() => {
-    if (taggedDocument) {
-      dispatch({ type: "update", sentences: taggedDocument });
-    }
-  }, [taggedDocument, dispatch]);
+  useTaggedReviewDocument(taggedDocument);
   useEffect(() => {
     if (
       !current &&
@@ -74,19 +63,7 @@ export const ProminentTopics: FC<HTMLProps<HTMLDivElement>> = (props) => {
       dispatch({ type: "set", sentences: [review.response.sent_ids ?? []] });
     }
   }, [current, review, dispatch]);
-  useEffect(() => {
-    if (document) {
-      mutate?.({ document, writing_task });
-    } else {
-      navigate(`..${searchParams}`);
-    }
-    return () => {
-      if (mutate) {
-        dispatch({ type: "unset" });
-        dispatch({ type: "remove" });
-      }
-    };
-  }, [document, mutate, writing_task, dispatch, searchParams]);
+  useReviewDocument(mutation?.mutate);
 
   return (
     <ReviewToolCard
