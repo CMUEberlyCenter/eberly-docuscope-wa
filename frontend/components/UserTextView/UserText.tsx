@@ -54,17 +54,13 @@ export const UserText: FC<UserTextProps> = ({ ...props }) => {
     }
     // scroll to first highlight if it exists, otherwise scroll to first no-blur
     // else no scrolling.
-    if (document.querySelectorAll(`#${id}.user-text .highlight`).length > 0) {
-      document.querySelector(`#${id}.user-text .highlight`)?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    } else if (document.querySelector(`#${id}.user-text .no-blur`)) {
-      document.querySelector(`#${id}.user-text .no-blur`)?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }
+    const scrollTarget =
+      document.querySelector(`#${id}.user-text .highlight`) ??
+      document.querySelector(`#${id}.user-text .no-blur`);
+    scrollTarget?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
   }, [ctx, content, id]);
 
   return (

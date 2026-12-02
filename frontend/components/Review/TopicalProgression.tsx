@@ -49,6 +49,9 @@ import { useOnTopicData } from "../ReviewContext/OnTopicDataContext";
 import { ReviewToolCard } from "../ReviewContext/ReviewContext";
 import "./TopicalProgression.scss";
 
+// eslint-disable-next-line @eslint-react/rules-of-hooks -- DataTables library registration.
+DataTable.use(DT);
+
 /**
  * Remove paragraph-highlight, sentence-highlight, and word-highlight css classes.
  * This should use dispatch to set the context instead of direct DOM manipulation but
@@ -241,7 +244,6 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
       ? [...Array(review.response.coherence?.num_paras ?? 0).keys()]
       : [];
   const [selected, setSelected] = useState<SelectedRowCol>(null);
-  DataTable.use(DT);
 
   // This was the start of an attempt at dynamically importing DataTable to avoid ssr issues.
   //   const [DataTable, setDataTable] = useState<DataTableComponent | null>(null);

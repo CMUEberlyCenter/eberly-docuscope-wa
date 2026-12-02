@@ -117,7 +117,7 @@ const Draft: FC<DraftToolCardProps> = ({ hasSelection }) => {
             tool,
             datetime: new Date(),
             input: {
-              text: serialize(fragment),
+              text,
               html: serializeHtml(fragment),
               fragment: fragment,
               range: editor.selection,
@@ -135,7 +135,7 @@ const Draft: FC<DraftToolCardProps> = ({ hasSelection }) => {
           tool,
           datetime: new Date(),
           input: {
-            text: serialize(fragment),
+            text,
             html: serializeHtml(fragment),
             fragment: fragment,
             range: editor.selection,
