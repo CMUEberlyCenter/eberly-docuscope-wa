@@ -1,3 +1,4 @@
+import { downloadBlob } from "#/client/downloadBlob";
 import { deserializeHtmlText, serialize, serializeDocx } from "#/client/slate";
 import { SplitLayout } from "#layouts/SplitLayout";
 import { ToolLayout } from "#layouts/ToolLayout";
@@ -22,7 +23,6 @@ import { createEditor, type Descendant, Editor, Transforms } from "slate";
 import { withHistory } from "slate-history";
 import { Editable, Slate, withReact } from "slate-react";
 import Draft from "../Draft/Draft";
-import { FileDownload } from "../FileDownload/FileDownload";
 import { useFileImportErrors } from "../FileUpload/FileImportErrors";
 import { useFilename, useFileText } from "../FileUpload/FileTextContext";
 import { useInitiateUploadFile } from "../FileUpload/FileUploadContext";
@@ -87,7 +87,6 @@ const CustomEditor: FC<{
   const uploadFile = useInitiateUploadFile();
 
   // Stuff for exporting docx file.
-  const [docx, setDocx] = useState<Blob | null>(null);
   const [{ task: writingTask }] = useWritingTask();
   const [{ activityTitle }] = useAssignmentContext();
   const [{ username }] = useUserContext();
@@ -97,16 +96,16 @@ const CustomEditor: FC<{
       const blob = await Packer.toBlob(
         serializeDocx(content, writingTask, username)
       );
+      const downloadName =
+        activityTitle || writingTask?.rules.name || "myProse";
       if (
         "showSaveFilePicker" in window &&
         typeof window.showSaveFilePicker === "function"
       ) {
-        const rootname =
-          file || activityTitle || writingTask?.rules.name || "myProse";
         try {
           const handle: FileSystemFileHandle = await window.showSaveFilePicker({
             ...loadSaveFileOps,
-            suggestedName: `${rootname}`,
+            suggestedName: file || downloadName,
           });
           const writable = await handle.createWritable();
           await writable.write(blob);
@@ -126,17 +125,15 @@ const CustomEditor: FC<{
               break; // user cancelled
             case "SecurityError":
               // fallback to download if filesystem api is not available. (in iframe in LMS without filesystem access)
-              setDocx(blob);
+              downloadBlob(blob, downloadName);
               break; // os reject
             default:
               console.error(err);
           }
         }
       } else {
-        setDocx(blob);
+        downloadBlob(blob, downloadName);
       }
-    } else {
-      setDocx(null);
     }
   }, [content, file, activityTitle, showError, t, username, writingTask]);
 
@@ -186,14 +183,6 @@ const CustomEditor: FC<{
                 <Dropdown.Item eventKey="save" onClick={() => saveAs()}>
                   {t("editor.menu.save")}
                 </Dropdown.Item>
-                {docx && (
-                  <FileDownload
-                    content={docx}
-                    title={
-                      activityTitle || writingTask?.rules.name || "myProse"
-                    }
-                  />
-                )}
               </DropdownButton>
               <Dropdown as={ButtonGroup}>
                 <Dropdown.Toggle variant="light">

@@ -1,3 +1,4 @@
+import { downloadBlob } from "#/client/downloadBlob";
 import {
   Card,
   CardAction,
@@ -10,7 +11,18 @@ import { Button } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { useData } from "vike-react/useData";
 import { Data } from "./+data";
-import { handleDownload } from "./handleDownload";
+
+/**
+ * Handle downloading data as a JSON file.
+ * @param data stringified JSON data to download
+ * @param fileName desired name of the downloaded file, should end with .json
+ */
+const handleDownload = (data: string, fileName: string) => {
+  const blob = new Blob([data], {
+    type: "application/json",
+  });
+  downloadBlob(blob, fileName);
+};
 
 const msToDuration = (ms: number) => ({
   months: Math.floor(ms / 2592000000),

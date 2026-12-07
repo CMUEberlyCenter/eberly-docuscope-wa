@@ -212,14 +212,24 @@ export function groupByCategory(keywords: string[]) {
  * @returns true if the tasks keywords has some of each keyword type's keys.
  */
 export function hasKeywords(task: WritingTask, keywords: string[]) {
-  if (!task.info.keywords) return false;
-  if (keywords.length === 0) return false;
-  const catKeys = groupByCategory(keywords);
-  return Object.entries(catKeys).every(([_, keys]) => {
-    if (!keys) return true;
-    const kw = new Set(keys);
-    return task.info.keywords?.some((key) => kw.has(key));
-  }); // Intersection between types of keywords.
+  return createKeywordMatcher(keywords)(task);
+}
+
+/** Prepare keyword groups once when filtering multiple writing tasks. */
+export function createKeywordMatcher(keywords: string[]) {
+  const categories = Object.values(groupByCategory(keywords)).map(
+    (keys) => new Set(keys)
+  );
+  return (task: WritingTask): boolean => {
+    const taskKeywords = task.info.keywords;
+    return (
+      !!taskKeywords &&
+      categories.length > 0 &&
+      categories.every((category) =>
+        taskKeywords.some((key) => category.has(key))
+      )
+    );
+  };
 }
 
 /**

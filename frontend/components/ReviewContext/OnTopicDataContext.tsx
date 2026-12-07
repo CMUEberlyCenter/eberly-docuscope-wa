@@ -5,7 +5,14 @@ import {
   OptionalReviewData,
 } from "#/lib/ReviewResponse";
 import { useMutation } from "@tanstack/react-query";
-import { createContext, FC, ReactNode, use, useState } from "react";
+import {
+  createContext,
+  FC,
+  ReactNode,
+  use,
+  useCallback,
+  useState,
+} from "react";
 import { usePageContext } from "vike-react/usePageContext";
 import { useReviewDispatch } from "./ReviewContext";
 import { ReviewFetch } from "./createReviewDataContext";
@@ -36,10 +43,8 @@ function useOnTopicReview(fetcher: ReviewFetch<OnTopicReviewData>) {
   const dispatch = useReviewDispatch();
   const { ltik } = usePageContext();
 
-  const mutation = useMutation({
+  const { isPending, mutate } = useMutation({
     mutationFn: async (data: { document: string }) => {
-      dispatch({ type: "unset" }); // probably not needed, but just in case
-      dispatch({ type: "remove" }); // fix for #225 - second import not refreshing view.
       const response = await fetcher(data);
       if (!response) {
         throw new Error("No review data returned");
@@ -50,25 +55,37 @@ function useOnTopicReview(fetcher: ReviewFetch<OnTopicReviewData>) {
       const { analysis } = response as { analysis: OnTopicReviewData };
       return analysis;
     },
-    onSuccess: (data: OnTopicReviewData) => {
-      setReview(data);
-      if (data.response.html) {
-        dispatch({ type: "update", sentences: data.response.html });
-      }
+    onSuccess: () => {
       if (ltik) {
         onGrade(ltik, 1.0, { tool: "ontopic" });
       }
     },
     onError: (error) => {
       console.error("Error fetching Sentences review:", error);
-      setReview({ tool: "ontopic", error });
     },
   });
+
+  const requestReview = useCallback(
+    (data: { document: string }) => {
+      dispatch({ type: "unset" });
+      dispatch({ type: "remove" });
+      mutate(data, {
+        onSuccess: (result) => {
+          setReview(result);
+          if (result.response.html) {
+            dispatch({ type: "update", sentences: result.response.html });
+          }
+        },
+        onError: (error) => setReview({ tool: "ontopic", error }),
+      });
+    },
+    [dispatch, mutate]
+  );
+
   return {
     review,
-    mutation,
-    setReview,
-    pending: mutation.isPending,
+    mutation: { mutate: requestReview },
+    pending: isPending,
   };
 }
 

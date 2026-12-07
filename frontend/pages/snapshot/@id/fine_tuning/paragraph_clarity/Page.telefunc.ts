@@ -1,4 +1,5 @@
 import { AccessDeniedReason } from '#/lib/AccessDeniedReason';
+import { onAnalysis } from '#/server/telefuncSnapshot';
 import {
   ErrorDetails,
   errorToProblemDetails,
@@ -6,7 +7,6 @@ import {
 } from '#lib/ProblemDetails';
 import { OptionalReviewData, ParagraphClarityData } from '#lib/ReviewResponse';
 import { TelefuncContext } from '#lib/TelefuncContext';
-import { onAnalysis } from '#server/api/snapshot';
 import { getContext } from 'telefunc';
 
 const handler = onAnalysis<ParagraphClarityData>('paragraph_clarity');

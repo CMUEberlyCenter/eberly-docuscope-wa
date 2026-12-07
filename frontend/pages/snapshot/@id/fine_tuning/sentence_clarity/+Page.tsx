@@ -1,37 +1,13 @@
-import { AccessDeniedReviewTool } from "#components/AccessDenied/AccessDeniedReviewTool";
 import { Sentences } from "#components/Review/Sentences";
 import { OnTopicDataContext } from "#components/ReviewContext/OnTopicDataContext";
 import { useReviewDispatch } from "#components/ReviewContext/ReviewContext";
-import { AccessDeniedReason } from "#lib/AccessDeniedReason";
-import { isEnabled } from "#lib/WritingTask";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { FC, useEffect } from "react";
-import { useData } from "vike-react/useData";
-import { usePageContext } from "vike-react/usePageContext";
-import { Data } from "../../+data";
+import { useEffect } from "react";
 import { onSentenceClarity } from "./Page.telefunc";
+import { SnapshotReviewGate } from "../../SnapshotReviewGate";
 
-export const Page: FC = () => {
-  const { task, tool_config } = useData<Data>();
-  const {
-    settings,
-    routeParams: { id },
-  } = usePageContext();
+function Review({ id }: { id: string }) {
   const dispatch = useReviewDispatch();
-
-  const accessDeniedReason = (() => {
-    if (!settings?.sentence_density) {
-      return AccessDeniedReason.SERVER_DENY;
-    }
-    if (task && !isEnabled(task, "sentence_density")) {
-      return AccessDeniedReason.WRITING_TASK_DENY;
-    }
-    if (!tool_config.includes("sentence_density")) {
-      return AccessDeniedReason.SNAPSHOT_CONFIG_DENY;
-    }
-    return null;
-  })();
-
   const result = useSuspenseQuery({
     queryKey: ["sentence_clarity", id],
     queryFn: async () => {
@@ -55,13 +31,7 @@ export const Page: FC = () => {
       dispatch({ type: "remove" });
     };
   }, [result, dispatch]);
-  // Following is to deny access to the Sentences tool if the server settings or writing task does not allow it, preventing access via url manipulation.
-  // Preserves most of the interface unlike using +guard hook.
-  if (accessDeniedReason) {
-    return (
-      <AccessDeniedReviewTool tool="sentences" reason={accessDeniedReason} />
-    );
-  }
+
   return (
     <OnTopicDataContext
       value={{ pending: result.isLoading, review: result.data?.analysis }}
@@ -69,4 +39,12 @@ export const Page: FC = () => {
       <Sentences />
     </OnTopicDataContext>
   );
-};
+}
+
+export const Page = () => (
+  <SnapshotReviewGate
+    tool="sentence_density"
+    Review={Review}
+    toolLabel="sentences"
+  />
+);

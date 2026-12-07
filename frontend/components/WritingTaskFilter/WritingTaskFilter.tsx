@@ -1,7 +1,7 @@
 import {
+  createKeywordMatcher,
   extractKeywords,
   groupByCategory,
-  hasKeywords,
   type WritingTask,
 } from "#/lib/WritingTask";
 import FilterIcon from "#assets/icons/filter_icon.svg?react";
@@ -126,24 +126,22 @@ export const WritingTaskFilter: FC<WritingTaskFilterProps> = ({
   const [activeKeywords, setActiveKeywords] = useState<string[]>([]);
 
   useEffect(() => {
+    if (!update) return;
     const term = search.toLowerCase();
-    update?.(
-      tasks
-        ?.filter(
-          (task) =>
-            activeKeywords.length === 0 || hasKeywords(task, activeKeywords)
-        )
-        .filter((task) => {
-          if (!search) return true;
-          if (
-            task.info.keywords?.some((key) => key.toLowerCase().includes(term))
-          )
-            return true;
-          if (task.info.name.toLowerCase().includes(term)) return true;
-          if (task.rules.name.toLowerCase().includes(term)) return true;
-          if (task.rules.overview.toLowerCase().includes(term)) return true;
-          return false;
-        }) ?? []
+    const matchesKeywords = activeKeywords.length
+      ? createKeywordMatcher(activeKeywords)
+      : null;
+    update(
+      tasks?.filter((task) => {
+        if (matchesKeywords && !matchesKeywords(task)) return false;
+        return (
+          !search ||
+          task.info.keywords?.some((key) => key.toLowerCase().includes(term)) ||
+          task.info.name.toLowerCase().includes(term) ||
+          task.rules.name.toLowerCase().includes(term) ||
+          task.rules.overview.toLowerCase().includes(term)
+        );
+      }) ?? []
     );
   }, [tasks, activeKeywords, search, update]);
 

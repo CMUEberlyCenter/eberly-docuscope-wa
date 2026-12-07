@@ -1,37 +1,13 @@
-import { AccessDeniedReviewTool } from "#components/AccessDenied/AccessDeniedReviewTool";
 import { TopicalProgression } from "#components/Review/TopicalProgression";
 import { OnTopicDataContext } from "#components/ReviewContext/OnTopicDataContext";
 import { useReviewDispatch } from "#components/ReviewContext/ReviewContext";
-import { AccessDeniedReason } from "#lib/AccessDeniedReason";
-import { isEnabled } from "#lib/WritingTask";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { FC, useEffect } from "react";
-import { useData } from "vike-react/useData";
-import { usePageContext } from "vike-react/usePageContext";
-import { Data } from "../../+data";
+import { useEffect } from "react";
 import { onTopicalProgression } from "./Page.telefunc";
+import { SnapshotReviewGate } from "../../SnapshotReviewGate";
 
-export const Page: FC = () => {
-  const { task, tool_config } = useData<Data>();
-  const {
-    settings,
-    routeParams: { id },
-  } = usePageContext();
+function Review({ id }: { id: string }) {
   const dispatch = useReviewDispatch();
-
-  const accessDeniedReason = (() => {
-    if (!settings?.term_matrix) {
-      return AccessDeniedReason.SERVER_DENY;
-    }
-    if (task && !isEnabled(task, "term_matrix")) {
-      return AccessDeniedReason.WRITING_TASK_DENY;
-    }
-    if (!tool_config.includes("term_matrix")) {
-      return AccessDeniedReason.SNAPSHOT_CONFIG_DENY;
-    }
-    return null;
-  })();
-
   const result = useSuspenseQuery({
     queryKey: ["topical_progression", id],
     queryFn: async () => {
@@ -55,13 +31,7 @@ export const Page: FC = () => {
       dispatch({ type: "remove" });
     };
   }, [result, dispatch]);
-  // Following is to deny access to the Topical Progression tool if the server settings or writing task does not allow it, preventing access via url manipulation.
-  // Preserves most of the interface unlike using +guard hook.
-  if (accessDeniedReason) {
-    return (
-      <AccessDeniedReviewTool tool="organization" reason={accessDeniedReason} />
-    );
-  }
+
   return (
     <OnTopicDataContext
       value={{ pending: result.isLoading, review: result.data?.analysis }}
@@ -69,4 +39,12 @@ export const Page: FC = () => {
       <TopicalProgression />
     </OnTopicDataContext>
   );
-};
+}
+
+export const Page = () => (
+  <SnapshotReviewGate
+    tool="term_matrix"
+    Review={Review}
+    toolLabel="organization"
+  />
+);

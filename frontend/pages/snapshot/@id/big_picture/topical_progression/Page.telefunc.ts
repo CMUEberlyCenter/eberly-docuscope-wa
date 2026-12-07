@@ -1,4 +1,5 @@
 import { AccessDeniedReason } from '#/lib/AccessDeniedReason';
+import { onOnTopic } from '#/server/telefuncSnapshot';
 import {
   ErrorDetails,
   errorToProblemDetails,
@@ -6,7 +7,6 @@ import {
 } from '#lib/ProblemDetails';
 import { OnTopicReviewData, OptionalReviewData } from '#lib/ReviewResponse';
 import { TelefuncContext } from '#lib/TelefuncContext';
-import { onOnTopic } from '#server/api/snapshot';
 import { getContext } from 'telefunc';
 
 export const onTopicalProgression = async (

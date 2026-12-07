@@ -2,20 +2,18 @@ import { type FC, type ReactNode } from "react";
 import { ButtonGroup, Dropdown } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Editor, Element, Transforms } from "slate";
-import { useSlate, useSlateSelection } from "slate-react";
+import { useSlate } from "slate-react";
 
 const LIST_TYPES = ["numbered-list", "bulleted-list"];
 
 const isBlockActive = (editor: Editor, format: string): boolean => {
   const { selection } = editor;
   if (!selection) return false;
-  const [match] = [
-    ...Editor.nodes(editor, {
-      at: Editor.unhangRange(editor, selection),
-      match: (n) =>
-        !Editor.isEditor(n) && Element.isElement(n) && n.type === format,
-    }),
-  ];
+  const [match] = Editor.nodes(editor, {
+    at: Editor.unhangRange(editor, selection),
+    match: (n) =>
+      !Editor.isEditor(n) && Element.isElement(n) && n.type === format,
+  });
   return !!match;
 };
 
@@ -72,24 +70,12 @@ const BlockItem: FC<{
   children: ReactNode;
 }> = ({ eventKey, children }) => {
   const editor = useSlate();
-  const selection = useSlateSelection();
-  const isActive = () => {
-    if (!selection) {
-      return eventKey === "paragraph";
-    } else {
-      const [match] = [
-        ...Editor.nodes(editor, {
-          at: Editor.unhangRange(editor, selection),
-          match: (n) =>
-            !Editor.isEditor(n) && Element.isElement(n) && n.type === eventKey,
-        }),
-      ];
-      return !!match;
-    }
-  };
+  const active = editor.selection
+    ? isBlockActive(editor, eventKey)
+    : eventKey === "paragraph";
 
   return (
-    <Dropdown.Item active={isActive()} eventKey={eventKey}>
+    <Dropdown.Item active={active} eventKey={eventKey}>
       {children}
     </Dropdown.Item>
   );

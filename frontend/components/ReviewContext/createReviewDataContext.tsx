@@ -8,7 +8,7 @@ import {
 } from "#/lib/ReviewResponse";
 import { WritingTask } from "#/lib/WritingTask";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useMemo } from "react";
 import { usePageContext } from "vike-react/usePageContext";
 import { onGrade } from "./createReviewDataContext.telefunc";
 import { useReviewDispatch } from "./ReviewContext";
@@ -19,27 +19,20 @@ export type ReviewFetch<T extends Analysis> = (args: {
   writing_task?: string;
 }) => Promise<{ input?: string; analysis: T } | { error: ErrorDetails }>;
 
+type ReviewRequest = {
+  document: string;
+  writing_task?: Optional<WritingTask>;
+};
+
 export function useReview<T extends Analysis>(
   tool: ReviewTool,
   fetchFunction: ReviewFetch<T>
 ) {
-  const [taggedDocument, setTaggedDocument] = useState<string>("");
-  const [review, setReview] = useState<OptionalReviewData<T>>(null);
   const dispatch = useReviewDispatch();
   const { ltik } = usePageContext();
 
-  const mutation = useMutation({
-    mutationFn: async ({
-      document,
-      writing_task,
-    }: {
-      document: string;
-      writing_task?: Optional<WritingTask>;
-    }) => {
-      setTaggedDocument("");
-      setReview(null);
-      dispatch({ type: "unset" }); // probably not needed, but just in case
-      dispatch({ type: "remove" }); // fix for #225 - second import not refreshing view.
+  const { data, error, isPending, mutate } = useMutation({
+    mutationFn: async ({ document, writing_task }: ReviewRequest) => {
       if (!document) {
         throw new Error("No document to review");
       }
@@ -56,19 +49,9 @@ export function useReview<T extends Analysis>(
       const { input, analysis } = result as { input: string; analysis: T };
       return { input, analysis, writing_task };
     },
-    onSuccess: ({
-      input,
-      analysis,
-      writing_task,
-    }: {
-      input: string;
-      analysis: T;
-      writing_task?: Optional<WritingTask>;
-    }) => {
-      dispatch({ type: "unset" });
-      setTaggedDocument(input);
-      // check if isErrorData? - should be handled in component
-      setReview(analysis);
+    // Grading still applies to every successful request, even if a newer review
+    // has replaced it on screen.
+    onSuccess: ({ input, writing_task }) => {
       if (ltik) {
         onGrade(ltik, 1.0, {
           tool,
@@ -81,17 +64,33 @@ export function useReview<T extends Analysis>(
       }
     },
     onError: (error) => {
-      dispatch({ type: "unset" });
-      setReview({ tool, error });
       console.error(`Error fetching ${tool} review:`, error);
     },
   });
 
+  const requestReview = useCallback(
+    (request: ReviewRequest) => {
+      const clearHighlights = () => dispatch({ type: "unset" });
+      clearHighlights();
+      dispatch({ type: "remove" });
+      // Per-call callbacks run only for the current, mounted observer.
+      mutate(request, {
+        onSuccess: clearHighlights,
+        onError: clearHighlights,
+      });
+    },
+    [dispatch, mutate]
+  );
+  const review = useMemo<OptionalReviewData<T>>(
+    () => (error ? { tool, error } : (data?.analysis ?? null)),
+    [data, error, tool]
+  );
+
   return {
-    taggedDocument,
+    taggedDocument: data?.input ?? "",
     review,
-    mutation,
-    pending: mutation.isPending,
+    mutation: { mutate: requestReview },
+    pending: isPending,
   };
 }
 

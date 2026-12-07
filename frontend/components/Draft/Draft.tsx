@@ -14,7 +14,7 @@ import { FC, type HTMLProps, useCallback, useState } from "react";
 import { Alert, ButtonGroup, ButtonToolbar } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Editor } from "slate";
-import { useSlate } from "slate-react";
+import { useSlateStatic } from "slate-react";
 import { usePageContext } from "vike-react/usePageContext";
 import { useWritingTask } from "../WritingTaskContext/WritingTaskContext";
 import "./Draft.scss";
@@ -41,7 +41,7 @@ const Draft: FC<DraftToolCardProps> = ({ hasSelection }) => {
   // const [history, setHistory] = useState<ToolResult[]>([]);
   const selectionLimit = settings?.select_word_limit ?? 250;
 
-  const editor = useSlate();
+  const editor = useSlateStatic();
   const doTool = useCallback(
     async (data: DraftToolResult) => {
       setCurrentTool(data);
