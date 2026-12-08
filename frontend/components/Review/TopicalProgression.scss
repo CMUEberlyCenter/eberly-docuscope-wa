@@ -24,9 +24,11 @@
     }
     thead tr button {
       width: 34px;
+      border-color: var(--primary);
     }
     tbody td button.btn-icon {
       padding: 0 !important;
+      border: 0 !important;
     }
   }
 }

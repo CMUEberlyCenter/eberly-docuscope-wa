@@ -1,7 +1,7 @@
 import ClipboardIcon from "#assets/icons/clipboard_icon.svg?react";
+import { Button } from "#components/ui/button.tsx";
 import classNames from "classnames";
-import type { FC } from "react";
-import { Button, type ButtonProps } from "react-bootstrap";
+import type { ComponentProps, FC } from "react";
 import { Translation } from "react-i18next";
 
 /**
@@ -10,7 +10,7 @@ import { Translation } from "react-i18next";
  * <ClipboardIconButton onClick={() => {}} />
  * ```
  */
-export const ClipboardIconButton: FC<ButtonProps> = ({
+export const ClipboardIconButton: FC<ComponentProps<typeof Button>> = ({
   className,
   ...props
 }) => (
@@ -18,12 +18,13 @@ export const ClipboardIconButton: FC<ButtonProps> = ({
     {(t) => (
       <Button
         {...props}
-        variant="icon"
-        className={classNames("text-primary", className)}
+        variant="outline"
+        size="icon-sm"
+        className={classNames("text-primary", className, "border-0")}
         title={t("clipboard")}
       >
         <ClipboardIcon />
-        <span className="visually-hidden tw:sr-only">{t("clipboard")}</span>
+        <span className="tw:sr-only">{t("clipboard")}</span>
       </Button>
     )}
   </Translation>

@@ -1,8 +1,8 @@
 import { SafeHTML } from "#components/SafeHTML/SafeHTML";
 import { type FC, type HTMLProps, useId, useState } from "react";
 import AnimateHeight, { type Height } from "react-animate-height";
-import { Button } from "react-bootstrap";
 import css from "./FadeContent.module.scss";
+import { Button } from "#components/ui/button.tsx";
 
 type ToolFadeContentProps = {
   /** The minimum height of the component. */
@@ -33,13 +33,14 @@ export const FadeContent: FC<ToolFadeContentProps> = ({
         className={css["fade-content"]}
         data-fade={!expanded}
       >
-        {/* Workaround for html string content. */}
         {htmlContent && <SafeHTML html={htmlContent} />}
         {children}
       </AnimateHeight>
       <div className="tw:flex tw:justify-around">
         <Button
-          variant="icon"
+          variant="outline"
+          size="icon-sm"
+          className="tw:border-0 tw:bg-transparent"
           onClick={() => setExpanded(!expanded)}
           aria-expanded={expanded}
           aria-controls={id}

@@ -1,7 +1,11 @@
 // Uses Bootstrap css classes
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "#components/ui/tooltip.tsx";
 import classNames from "classnames";
 import type { FC, HTMLProps } from "react";
-import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import style from "./Rating.module.scss";
 
 type RatingProps = HTMLProps<HTMLDivElement> & {
@@ -28,49 +32,51 @@ export const Rating: FC<RatingProps> = ({
   const fullSymbols = Math.floor(rating);
 
   return (
-    <OverlayTrigger
-      placement="right"
-      overlay={<Tooltip>{rating.toFixed(1)}</Tooltip>}
-    >
-      <div
-        {...props}
-        className={classNames(className, style["assess-rating"])}
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={scale}
-        aria-valuenow={rating}
-      >
-        <div
-          className={classNames(
-            `d-flex align-items-baseline`,
-            style[`rating-${fullSymbols}`]
-          )}
-        >
-          {new Array(scale)
-            .fill(0)
-            .map((_, i) => i)
-            .map((i) => {
-              let percent = 0;
-              if (i - fullSymbols < 0) {
-                percent = 100;
-              } else if (i - fullSymbols === 0) {
-                percent = (rating - i) * 100;
-              }
-              return (
-                <span key={`rating-${i}`} className="position-relative">
-                  <i
-                    className={`fa-regular fa-star ${percent < 100 ? "visible" : "invisible"}`}
-                  ></i>
-                  <i
-                    className="fa-solid fa-star d-inline-block position-absolute overflow-hidden"
-                    style={{ top: 5, left: 0, width: `${percent}%` }}
-                  ></i>
-                </span>
-              );
-            })}
-        </div>
-        <span className="visually-hidden ms-2">{rating}</span>
-      </div>
-    </OverlayTrigger>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <div
+            {...props}
+            className={classNames(className, style["assess-rating"])}
+            role="meter"
+            aria-valuemin={0}
+            aria-valuemax={scale}
+            aria-valuenow={rating}
+          >
+            <div
+              className={classNames(
+                `tw:flex tw:items-baseline`,
+                style[`rating-${fullSymbols}`]
+              )}
+            >
+              {new Array(scale)
+                .fill(0)
+                .map((_, i) => i)
+                .map((i) => {
+                  let percent = 0;
+                  if (i - fullSymbols < 0) {
+                    percent = 100;
+                  } else if (i - fullSymbols === 0) {
+                    percent = (rating - i) * 100;
+                  }
+                  return (
+                    <span key={`rating-${i}`} className="tw:relative">
+                      <i
+                        className={`fa-regular fa-star ${percent < 100 ? "tw:visible" : "tw:invisible"}`}
+                      ></i>
+                      <i
+                        className="fa-solid fa-star tw:inline-block tw:absolute tw:overflow-hidden"
+                        style={{ top: 5, left: 0, width: `${percent}%` }}
+                      ></i>
+                    </span>
+                  );
+                })}
+            </div>
+            <span className="tw:sr-only tw:ms-2">{rating}</span>
+          </div>
+        }
+      />
+      <TooltipContent side="right">{rating.toFixed(1)}</TooltipContent>
+    </Tooltip>
   );
 };

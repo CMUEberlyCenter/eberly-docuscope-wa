@@ -28,7 +28,7 @@ export const AlertIcon: FC<AlertIconProps> = ({
         className={classNames(className, "text-warning")}
         title={message}
       >
-        <AttentionIcon className="tw:size-16" />
+        <AttentionIcon className="tw:size-6" />
         <span className="tw:sr-only visually-hidden">{message}</span>
       </div>
     ) : null}

@@ -1,5 +1,6 @@
 import { ClipboardIconButton } from "#components/ClipboardIconButton/ClipboardIconButton";
 import { MyProseLinks } from "#components/MyProseLinks/MyProseLinks";
+import { Button as TwButton } from "#components/ui/button.tsx";
 import {
   Card,
   CardContent,
@@ -220,14 +221,11 @@ export const Page: FC = () => {
           <CardDescription>{t("admin:genlink.description")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div
-            className="d-flex flex-row flex-grow-1 align-items-stretch gap-3 w-100"
-            style={{ maxHeight: "30rem" }}
-          >
-            <div className="d-flex flex-column align-items-stretch gap-3 w-50">
-              <div className="d-flex flex-row align-items-stretch gap-3 flex-grow-1 overflow-hidden">
+          <div className="tw:flex tw:flex-row tw:grow tw:items-stretch tw:gap-3 tw:w-full tw:max-h-[30rem]">
+            <div className="tw:flex tw:flex-col tw:items-stretch tw:gap-3 tw:w-1/2">
+              <div className="tw:flex tw:flex-row tw:items-stretch tw:gap-3 tw:grow tw:overflow-hidden">
                 <WritingTaskFilter tasks={tasks} update={setData} />
-                <ListGroup className="overflow-auto w-100 mh-100">
+                <ListGroup className="tw:overflow-auto tw:w-full tw:min-h-full">
                   {data
                     .toSorted((a, b) => a.info.name.localeCompare(b.info.name))
                     .map((task) => (
@@ -274,7 +272,7 @@ export const Page: FC = () => {
                 </Form.Control.Feedback>
               </Form.Group>
             </div>
-            <div className="w-50 overflow-auto">
+            <div className="tw:w-1/2 tw:overflow-auto">
               <MyProseLinks hostname={hostname} selected={selected} />
               <WritingTaskInfo task={selected} />
             </div>
@@ -315,7 +313,7 @@ export const Page: FC = () => {
                 type="hidden"
                 name="task"
                 value={JSON.stringify(selected)}
-                className="d-none"
+                className="tw:hidden"
                 readOnly={true}
               />
               <Form.Group>
@@ -443,7 +441,7 @@ export const Page: FC = () => {
                     {task.info.name}: {filename} (
                     {new Date(timestamp).toLocaleString()})
                   </a>
-                  <ButtonGroup>
+                  <div className="tw:flex-row tw:gap-1 tw:items-center tw:inline-flex">
                     <ClipboardIconButton
                       onClick={() =>
                         navigator.clipboard.writeText(
@@ -488,9 +486,8 @@ export const Page: FC = () => {
                         </Button>
                       </InputGroup>
                     </Form>
-                    <Button
-                      variant="icon"
-                      className="text-danger"
+                    <TwButton
+                      variant="destructive"
                       onClick={() => {
                         onDeleteSnapshot(id).then(({ success, value }) => {
                           if (!success) {
@@ -506,8 +503,8 @@ export const Page: FC = () => {
                       title={t("admin:genlink.delete_snapshot")}
                     >
                       <FontAwesomeIcon icon={faTrash} />
-                    </Button>
-                  </ButtonGroup>
+                    </TwButton>
+                  </div>
                 </li>
               ))}
             </ul>

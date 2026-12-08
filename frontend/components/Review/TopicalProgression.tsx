@@ -29,18 +29,18 @@ import DT from "datatables.net-dt";
 import "datatables.net-fixedcolumns-dt";
 import DataTable from "datatables.net-react";
 import {
-  type FC,
-  type HTMLProps,
-  useCallback,
-  useEffect,
-  useState,
+    type FC,
+    type HTMLProps,
+    useEffect,
+    useRef,
+    useState
 } from "react";
 import {
-  Button,
-  Col,
-  Container,
-  type ContainerProps,
-  Row,
+    Button,
+    Col,
+    Container,
+    type ContainerProps,
+    Row,
 } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
@@ -239,6 +239,7 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const [document] = useFileText();
   const { t } = useTranslation("review");
   const showToggle = false;
+  const tableContainerRef = useRef<HTMLDivElement>(null);
   const paragraphRange =
     review && "response" in review
       ? [...Array(review.response.coherence?.num_paras ?? 0).keys()]
@@ -259,34 +260,53 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
   //   initDT();
   // }, []);
 
-  const onSelectTopic = useCallback(
-    (topic: Topic) => {
-      setSelected({
-        ...selected,
-        topic: topic === selected?.topic ? undefined : topic,
-      });
-    },
-    [selected]
-  );
-  const onSelectParagraph = useCallback(
-    (paragraph: number) => {
-      setSelected({
-        ...selected,
-        paragraph: selected?.paragraph === paragraph ? undefined : paragraph,
-      });
-    },
-    [selected]
-  );
-  const onSelectCell = useCallback(
-    (topic: Topic, paragraph: number) => {
-      setSelected(
-        selected?.paragraph === paragraph && selected?.topic === topic
-          ? null
-          : { paragraph, topic }
+  const onSelectTopic = (topic: Topic) => {
+    setSelected((current) => ({
+      ...current,
+      topic: topic === current?.topic ? undefined : topic,
+    }));
+  };
+  const onSelectParagraph = (paragraph: number) => {
+    setSelected((current) => ({
+      ...current,
+      paragraph: current?.paragraph === paragraph ? undefined : paragraph,
+    }));
+  };
+  const onSelectCell = (topic: Topic, paragraph: number) => {
+    setSelected((current) =>
+      current?.paragraph === paragraph && current?.topic === topic
+        ? null
+        : { paragraph, topic }
+    );
+  };
+  useEffect(() => {
+    const container = tableContainerRef.current;
+    if (!container) return;
+
+    // DataTables may clone the header; cloned controls aren't wired to React.
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const button = target.closest<HTMLButtonElement>(
+        "[data-paragraph-index]"
       );
-    },
-    [selected]
-  );
+      if (!button || !container.contains(button)) return;
+      const paragraph = Number(button.dataset.paragraphIndex);
+      if (Number.isInteger(paragraph)) onSelectParagraph(paragraph);
+    };
+    container.addEventListener("click", handleClick);
+    return () => container.removeEventListener("click", handleClick);
+  }, []);
+  useEffect(() => {
+    tableContainerRef.current
+      ?.querySelectorAll<HTMLButtonElement>("[data-paragraph-index]")
+      .forEach((button) => {
+        const active =
+          Number(button.dataset.paragraphIndex) === selected?.paragraph;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+  }, [selected?.paragraph]);
 
   useEffect(() => {
     clearAllHighlights();
@@ -321,9 +341,10 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
       {...props}
     >
       <Legend />
-      <div className="mt-1 mw-100 flex-grow-1">
+      <div ref={tableContainerRef} className="mt-1 tw:w-full tw:grow">
         {review && "response" in review && paragraphRange.length > 0 ? (
           <DataTable
+            className="tw:nowrap tw:w-full tw:text-left"
             options={{
               paging: false,
               order: [],
@@ -348,9 +369,10 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
                     key={`key-paragraph-${i}`}
                     data-dt-order={false}
                     className="no-sort p-0 text-center"
-                    onClick={() => onSelectParagraph(i)}
                   >
                     <Button
+                      key={`btn-paragraph-${i}`}
+                      data-paragraph-index={i}
                       size="sm"
                       variant="outline-primary"
                       active={i === selected?.paragraph}
@@ -366,69 +388,67 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
               {review?.response.coherence?.error
                 ? null
                 : review?.response.coherence?.data
-                    .filter(
-                      ({ is_topic_cluster }) => is_topic_cluster || !showToggle
-                    )
-                    .map(({ topic, is_non_local, paragraphs, sent_count }) => {
-                      const topi = topic.at(2)?.replaceAll("_", " ") ?? "";
-                      const [left, right] = ["l", "r"].map((lr) =>
-                        is_non_local ? lr : lr.toUpperCase()
-                      );
-                      const paraIconClass = is_non_local
-                        ? "topic-icon-small"
-                        : "topic-icon-large";
-                      return (
-                        <tr
-                          key={`topic-paragraph-key-${JSON.stringify({ topic, is_non_local, paragraphs, sent_count })}`}
-                          className={
-                            topic === selected?.topic ? "bg-highlight" : ""
-                          }
+                  .filter(
+                    ({ is_topic_cluster }) => is_topic_cluster || !showToggle
+                  )
+                  .map(({ topic, is_non_local, paragraphs, sent_count }) => {
+                    const isSelectedTopic = topic === selected?.topic;
+                    const topi = topic.at(2)?.replaceAll("_", " ") ?? "";
+                    const [left, right] = ["l", "r"].map((lr) =>
+                      is_non_local ? lr : lr.toUpperCase()
+                    );
+                    const paraIconClass = is_non_local
+                      ? "topic-icon-small"
+                      : "topic-icon-large";
+                    return (
+                      <tr
+                        key={`topic-paragraph-key-${JSON.stringify({ topic, is_non_local, paragraphs, sent_count })}`}
+                        className={isSelectedTopic ? "bg-highlight" : ""}
+                      >
+                        <td
+                          data-search={topi}
+                          data-order={sent_count}
+                          className="p-0"
                         >
-                          <td
-                            data-search={topi}
-                            data-order={sent_count}
-                            className="p-0"
+                          <Button
+                            className="tw:w-full tw:text-primary text-start"
+                            variant="none"
+                            active={topic === selected?.topic}
+                            onClick={() => onSelectTopic(topic)}
                           >
-                            <Button
-                              className="w-100 text-primary text-start"
-                              variant="none"
-                              active={topic === selected?.topic}
-                              onClick={() => onSelectTopic(topic)}
-                            >
-                              {topi}
-                            </Button>
-                          </td>
-                          {paragraphs.map((paraType, j) => {
-                            const paraContent = `${
-                              paraType?.is_left ? left : right
+                            {topi}
+                          </Button>
+                        </td>
+                        {paragraphs.map((paraType, j) => {
+                          const paraContent = `${paraType?.is_left ? left : right
                             }${paraType?.is_topic_sent ? "" : "*"}`;
-                            return (
-                              <td
-                                // need to use index as the source array is positional and has null values
-                                key={`topic-key-${j}`} // eslint-disable-line @eslint-react/no-array-index-key
-                                className={classNames(
-                                  "p-0 text-center",
-                                  selected?.paragraph === j
-                                    ? "bg-highlight"
-                                    : ""
-                                )}
-                              >
-                                {paraType ? (
-                                  <Button
-                                    variant="icon"
-                                    title={paraContent}
-                                    className={paraIconClass}
-                                    onClick={() => onSelectCell(topic, j)}
-                                  >
-                                    <IndicatorIcon unit={paraType} />
-                                  </Button>
-                                ) : null}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
+                          return (
+                            <td
+                              // need to use index as the source array is positional and has null values
+                              key={`topic-key-${j}`} // eslint-disable-line @eslint-react/no-array-index-key
+                              className={classNames(
+                                "p-0 text-center",
+                                selected?.paragraph === j
+                                  ? "bg-highlight"
+                                  : ""
+                              )}
+                            >
+                              {paraType ? (
+                                <Button
+                                  variant="icon"
+                                  title={paraContent}
+                                  className={paraIconClass}
+                                  onClick={() => onSelectCell(topic, j)}
+                                >
+                                  <IndicatorIcon unit={paraType} />
+                                </Button>
+                              ) : null}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
             </tbody>
           </DataTable>
         ) : (

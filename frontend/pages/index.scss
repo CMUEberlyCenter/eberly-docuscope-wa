@@ -1,8 +1,9 @@
+@use "sass:meta";
 @use "gogo-theme";
-@use "bootstrap/scss/bootstrap" with (
-  $font-family-sans-serif: gogo-theme.$font-family-sans-serif,
-  $theme-colors: gogo-theme.$theme-colors
-);
+// @use "bootstrap/scss/bootstrap" with (
+//   $font-family-sans-serif: gogo-theme.$font-family-sans-serif,
+//   $theme-colors: gogo-theme.$theme-colors
+// );
 @use "@fortawesome/fontawesome-free/scss/variables" with (
   $font-path: "@fortawesome/fontawesome-free/webfonts"
 );
@@ -10,8 +11,20 @@
 @use "@fortawesome/fontawesome-free/scss/regular";
 @use "@fortawesome/fontawesome-free/scss/solid";
 
-@use "datatables.net-dt";
-@use "datatables.net-fixedcolumns-dt" as fixed_dt;
+// @use "datatables.net-dt";
+// @use "datatables.net-fixedcolumns-dt";
+
+@layer theme, base, bootstrap, components, utilities;
+
+@layer bootstrap {
+  @include meta.load-css(
+    "bootstrap/scss/bootstrap",
+    $with: (
+      "font-family-sans-serif": gogo-theme.$font-family-sans-serif,
+      "theme-colors": gogo-theme.$theme-colors
+    )
+  );
+}
 
 .cursor-pointer {
   cursor: pointer;

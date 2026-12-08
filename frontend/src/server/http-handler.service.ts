@@ -74,7 +74,7 @@ class UniversalHttpResponse implements HttpResponse {
 export class UniversalHttpHandler implements HttpHandler {
   public routes: UniversalHandler[] = [];
 
-  constructor() {} // TODO inject dependencies if needed (eg) logger
+  constructor() {} // inject dependencies if needed (eg) logger, CORS, etc.
 
   /**
    * Register a new route with the given path, methods, and handler.

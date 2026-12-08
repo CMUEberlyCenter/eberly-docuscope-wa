@@ -1,15 +1,20 @@
 /** Optional language settings used in service requests. */
 interface LanguageSettingsRequest {
+  /** The user language from the WTD. */
   user_lang?: string;
+  /** The target language from the WTD. */
   target_lang?: string;
 }
 
+/** LTI Request interface. */
 interface LtikRequest {
+  /** The LTI key. */
   ltik?: string;
 }
 
-/** Notes to prose request. */
+/** Notes to prose/bullets request. */
 export interface NotesRequest extends LanguageSettingsRequest, LtikRequest {
+  /** User selected text from the document. */
   notes: string;
 }
 
