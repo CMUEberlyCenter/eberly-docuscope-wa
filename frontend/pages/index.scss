@@ -1,18 +1,12 @@
 @use "sass:meta";
 @use "gogo-theme";
-// @use "bootstrap/scss/bootstrap" with (
-//   $font-family-sans-serif: gogo-theme.$font-family-sans-serif,
-//   $theme-colors: gogo-theme.$theme-colors
-// );
+
 @use "@fortawesome/fontawesome-free/scss/variables" with (
   $font-path: "@fortawesome/fontawesome-free/webfonts"
 );
 @use "@fortawesome/fontawesome-free/scss/fontawesome";
 @use "@fortawesome/fontawesome-free/scss/regular";
 @use "@fortawesome/fontawesome-free/scss/solid";
-
-// @use "datatables.net-dt";
-// @use "datatables.net-fixedcolumns-dt";
 
 @layer theme, base, bootstrap, components, utilities;
 

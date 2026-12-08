@@ -28,12 +28,12 @@ export const Page: FC = () => {
   const [index, setIndex] = useState(0);
 
   return (
-    <main className="h-100 d-flex flex-column overflow-hidden gap-1 p-1 small">
-      <div className="flex-grow-1 minh-0 h-100 overflow-hidden position-relative">
+    <main className="tw:h-full tw:flex tw:flex-col tw:overflow-hidden gap-1 p-1 small">
+      <div className="tw:grow tw:min-h-0 tw:h-full tw:overflow-hidden position-relative">
         {/* <Activity mode={index === 0 ? "visible" : "hidden"}> */}
         {/* <ViewTransition enter="auto" exit="auto"> available in canary https://react.dev/reference/react/ViewTransition */}
         <div
-          className={`minh-0 h-100 overflow-hidden position-absolute top-0 start-0 d-flex flex-row gap-3 align-items-stretch slide-container start ${index === 0 ? "active" : ""}`}
+          className={`tw:min-h-0 tw:h-full tw:overflow-hidden position-absolute top-0 start-0 d-flex flex-row gap-3 align-items-stretch slide-container start ${index === 0 ? "active" : ""}`}
         >
           <div className="w-100">
             <h5 className="fw-bold">{t("select_task.title")}</h5>
@@ -80,13 +80,13 @@ export const Page: FC = () => {
         {/* </Activity> */}
         {/* <Activity mode={index === 1 ? "visible" : "hidden"}> */}
         <div
-          className={`minh-0 h-100 w-100 overflow-hidden position-absolute top-0 start-0 d-flex flex-column gap-3 align-items-stretch slide-container end ${index === 1 ? "active" : ""}`}
+          className={`tw:min-h-0 tw:h-full tw:w-full tw:overflow-hidden position-absolute top-0 start-0 tw:flex tw:flex-col gap-3 align-items-stretch slide-container end ${index === 1 ? "active" : ""}`}
         >
           <WritingTaskRulesTree
             detailsClassName="border border-2 rounded"
             task={selected}
             includeTitle
-            className="flex-grow-1 minh-0"
+            className="tw:grow tw:min-h-0"
           />
           <div>
             <Button
@@ -105,7 +105,7 @@ export const Page: FC = () => {
         <Form
           noValidate
           method="post"
-          className="d-flex gap-2 justify-content-between align-items-center"
+          className="tw:flex gap-2 justify-content-between align-items-center"
           onSubmit={(event) => {
             if (!selected) {
               const confirmation = window.confirm(t("deeplinking.confirm"));
@@ -120,26 +120,26 @@ export const Page: FC = () => {
             name="ltik"
             value={ltik}
             readOnly={true}
-            className="d-none"
+            className="tw:hidden"
           />
           {/* <input
             type="hidden"
             name="file"
             value={JSON.stringify(selected ?? null)}
-            className="d-none"
+            className="tw:hidden"
             readOnly={true}
           /> */}
           <input
             type="hidden"
             name="taskid"
             value={selected?.info.id ?? ""}
-            className="d-none"
+            className="tw:hidden"
             readOnly={true}
           />
           <label htmlFor={selectId} className="h5 fw-bold w-100">
             {t("deeplinking.select_tool")}
           </label>
-          <div className="w-100">
+          <div className="tw:w-full">
             <select
               id={selectId}
               className="form-select"
@@ -153,7 +153,7 @@ export const Page: FC = () => {
               <option value="review">{t("deeplinking.option.review")}</option>
             </select>
           </div>
-          <div className="w-100 d-flex justify-content-end">
+          <div className="tw:w-full tw:flex justify-content-end">
             <OverlayTrigger
               placement="top"
               overlay={

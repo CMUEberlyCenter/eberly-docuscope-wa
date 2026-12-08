@@ -24,23 +24,23 @@
 
  */
 import { useFileText } from "#components/FileUpload/FileTextContext.tsx";
+import type { OnTopicData } from "#lib/OnTopicData";
+import {
+  type ColumnDef,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 import classNames from "classnames";
-import DT from "datatables.net-dt";
-import "datatables.net-fixedcolumns-dt";
-import DataTable from "datatables.net-react";
+import { type FC, type HTMLProps, useEffect, useMemo, useState } from "react";
 import {
-    type FC,
-    type HTMLProps,
-    useEffect,
-    useRef,
-    useState
-} from "react";
-import {
-    Button,
-    Col,
-    Container,
-    type ContainerProps,
-    Row,
+  Button,
+  Col,
+  Container,
+  type ContainerProps,
+  Row,
 } from "react-bootstrap";
 import { Translation, useTranslation } from "react-i18next";
 import { usePageContext } from "vike-react/usePageContext";
@@ -48,9 +48,6 @@ import { navigate } from "vike/client/router";
 import { useOnTopicData } from "../ReviewContext/OnTopicDataContext";
 import { ReviewToolCard } from "../ReviewContext/ReviewContext";
 import "./TopicalProgression.scss";
-
-// eslint-disable-next-line @eslint-react/rules-of-hooks -- DataTables library registration.
-DataTable.use(DT);
 
 /**
  * Remove paragraph-highlight, sentence-highlight, and word-highlight css classes.
@@ -228,6 +225,13 @@ type SelectedRowCol = {
   sentence?: number;
 } | null;
 
+type TopicRow = NonNullable<OnTopicData["coherence"]>["data"][number];
+const emptyTopics: TopicRow[] = [];
+const topicTableFeatures = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+});
+
 /** Organization review tool component. */
 export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { review, pending, mutation } = useOnTopicData();
@@ -238,27 +242,30 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
   const { mutate } = mutation ?? {};
   const [document] = useFileText();
   const { t } = useTranslation("review");
-  const showToggle = false;
-  const tableContainerRef = useRef<HTMLDivElement>(null);
-  const paragraphRange =
-    review && "response" in review
-      ? [...Array(review.response.coherence?.num_paras ?? 0).keys()]
-      : [];
+  const coherence =
+    review && "response" in review ? review.response.coherence : undefined;
+  const paragraphCount = coherence?.num_paras ?? 0;
   const [selected, setSelected] = useState<SelectedRowCol>(null);
-
-  // This was the start of an attempt at dynamically importing DataTable to avoid ssr issues.
-  //   const [DataTable, setDataTable] = useState<DataTableComponent | null>(null);
-  // useEffect(() => {
-  //   /** Initialize DataTable dynamically in case of ssr. */
-  //   const initDT = async () => {
-  //     const { default: dt_react } = await import("datatables.net-react");
-  //     const { default: style } = await import("datatables.net-dt");
-  //     await import("datatables.net-fixedcolumns-dt");
-  //     dt_react.use(style);
-  //     setDataTable(() => dt_react);
-  //   };
-  //   initDT();
-  // }, []);
+  const columns = useMemo<ColumnDef<typeof topicTableFeatures, TopicRow>[]>(
+    () => [
+      {
+        id: "topic",
+        accessorFn: ({ topic }) => topic.at(2)?.replaceAll("_", " ") ?? "",
+        sortFn: sortFn_text,
+        sortDescFirst: false,
+      },
+      ...Array.from({ length: paragraphCount }, (_, index) => ({
+        id: `paragraph-${index}`,
+        enableSorting: false,
+      })),
+    ],
+    [paragraphCount]
+  );
+  const table = useTable({
+    features: topicTableFeatures,
+    columns,
+    data: coherence?.error ? emptyTopics : (coherence?.data ?? emptyTopics),
+  });
 
   const onSelectTopic = (topic: Topic) => {
     setSelected((current) => ({
@@ -279,35 +286,6 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
         : { paragraph, topic }
     );
   };
-  useEffect(() => {
-    const container = tableContainerRef.current;
-    if (!container) return;
-
-    // DataTables may clone the header; cloned controls aren't wired to React.
-    const handleClick = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const button = target.closest<HTMLButtonElement>(
-        "[data-paragraph-index]"
-      );
-      if (!button || !container.contains(button)) return;
-      const paragraph = Number(button.dataset.paragraphIndex);
-      if (Number.isInteger(paragraph)) onSelectParagraph(paragraph);
-    };
-    container.addEventListener("click", handleClick);
-    return () => container.removeEventListener("click", handleClick);
-  }, []);
-  useEffect(() => {
-    tableContainerRef.current
-      ?.querySelectorAll<HTMLButtonElement>("[data-paragraph-index]")
-      .forEach((button) => {
-        const active =
-          Number(button.dataset.paragraphIndex) === selected?.paragraph;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", String(active));
-      });
-  }, [selected?.paragraph]);
-
   useEffect(() => {
     clearAllHighlights();
     selected?.topic?.forEach((topic) =>
@@ -340,117 +318,132 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
       className="organization"
       {...props}
     >
-      <Legend />
-      <div ref={tableContainerRef} className="mt-1 tw:w-full tw:grow">
-        {review && "response" in review && paragraphRange.length > 0 ? (
-          <DataTable
-            className="tw:nowrap tw:w-full tw:text-left"
-            options={{
-              paging: false,
-              order: [],
-              scrollCollapse: true,
-              scrollX: true,
-              scrollY: "50vh",
-              columnDefs: [
-                { targets: "no-sort", orderable: false },
-                { target: 0 },
-              ],
-              fixedColumns: { start: 1 },
-              caption: t("organization.coherence.title"),
-              searching: false,
-            }}
-          >
-            {/* <caption>{t("organization.coherence.title")}</caption> */}
-            <thead>
-              <tr>
-                <th>{t("organization.coherence.paragraphs")}</th>
-                {paragraphRange.map((i) => (
-                  <th
-                    key={`key-paragraph-${i}`}
-                    data-dt-order={false}
-                    className="no-sort p-0 text-center"
-                  >
-                    <Button
-                      key={`btn-paragraph-${i}`}
-                      data-paragraph-index={i}
-                      size="sm"
-                      variant="outline-primary"
-                      active={i === selected?.paragraph}
-                    >
-                      {`${i + 1}`}
-                    </Button>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {/* Visualization Topics */}
-              {review?.response.coherence?.error
-                ? null
-                : review?.response.coherence?.data
-                  .filter(
-                    ({ is_topic_cluster }) => is_topic_cluster || !showToggle
-                  )
-                  .map(({ topic, is_non_local, paragraphs, sent_count }) => {
-                    const isSelectedTopic = topic === selected?.topic;
-                    const topi = topic.at(2)?.replaceAll("_", " ") ?? "";
-                    const [left, right] = ["l", "r"].map((lr) =>
-                      is_non_local ? lr : lr.toUpperCase()
-                    );
-                    const paraIconClass = is_non_local
-                      ? "topic-icon-small"
-                      : "topic-icon-large";
-                    return (
-                      <tr
-                        key={`topic-paragraph-key-${JSON.stringify({ topic, is_non_local, paragraphs, sent_count })}`}
-                        className={isSelectedTopic ? "bg-highlight" : ""}
-                      >
-                        <td
-                          data-search={topi}
-                          data-order={sent_count}
-                          className="p-0"
-                        >
-                          <Button
-                            className="tw:w-full tw:text-primary text-start"
-                            variant="none"
-                            active={topic === selected?.topic}
-                            onClick={() => onSelectTopic(topic)}
+      <Legend className="tw:mb-1" />
+      <div className="tw:w-full tw:grow">
+        {paragraphCount > 0 ? (
+          <div className="topic-table-scroll tw:overflow-auto">
+            <table className="topic-table tw:w-full tw:whitespace-nowrap tw:text-left">
+              <caption>{t("organization.coherence.title")}</caption>
+              <thead>
+                {table.getHeaderGroups().map((group) => (
+                  <tr key={group.id}>
+                    {group.headers.map(({ id, column }, index) => {
+                      if (column.id === "topic") {
+                        const direction = column.getIsSorted();
+                        return (
+                          <th
+                            key={id}
+                            scope="col"
+                            aria-sort={
+                              direction === "asc"
+                                ? "ascending"
+                                : direction === "desc"
+                                  ? "descending"
+                                  : "none"
+                            }
                           >
-                            {topi}
-                          </Button>
-                        </td>
-                        {paragraphs.map((paraType, j) => {
-                          const paraContent = `${paraType?.is_left ? left : right
-                            }${paraType?.is_topic_sent ? "" : "*"}`;
-                          return (
-                            <td
-                              // need to use index as the source array is positional and has null values
-                              key={`topic-key-${j}`} // eslint-disable-line @eslint-react/no-array-index-key
-                              className={classNames(
-                                "p-0 text-center",
-                                selected?.paragraph === j
-                                  ? "bg-highlight"
-                                  : ""
-                              )}
+                            <Button
+                              type="button"
+                              variant="none"
+                              className="tw:w-full text-start tw:font-bold"
+                              onClick={column.getToggleSortingHandler()}
                             >
-                              {paraType ? (
-                                <Button
-                                  variant="icon"
-                                  title={paraContent}
-                                  className={paraIconClass}
-                                  onClick={() => onSelectCell(topic, j)}
-                                >
-                                  <IndicatorIcon unit={paraType} />
-                                </Button>
-                              ) : null}
-                            </td>
+                              {t("organization.coherence.paragraphs")}{" "}
+                              <span aria-hidden="true">
+                                {direction === "asc"
+                                  ? "↑"
+                                  : direction === "desc"
+                                    ? "↓"
+                                    : "↕"}
+                              </span>
+                            </Button>
+                          </th>
+                        );
+                      }
+
+                      const paragraph = index - 1;
+                      const active = paragraph === selected?.paragraph;
+                      return (
+                        <th key={id} scope="col" className="p-0 text-center">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline-primary"
+                            active={active}
+                            aria-pressed={active}
+                            onClick={() => onSelectParagraph(paragraph)}
+                          >
+                            {paragraph + 1}
+                          </Button>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </thead>
+              <tbody>
+                {table.getRowModel().rows.map((row) => {
+                  const { topic, is_non_local, paragraphs } = row.original;
+                  const isSelectedTopic = topic === selected?.topic;
+                  const paraIconClass = is_non_local
+                    ? "topic-icon-small"
+                    : "topic-icon-large";
+                  return (
+                    <tr
+                      key={row.id}
+                      className={isSelectedTopic ? "bg-highlight" : ""}
+                    >
+                      {row.getAllCells().map((cell, index) => {
+                        if (cell.column.id === "topic") {
+                          return (
+                            <th key={cell.id} scope="row" className="p-0">
+                              <Button
+                                type="button"
+                                className="tw:w-full tw:text-primary text-start"
+                                variant="none"
+                                active={isSelectedTopic}
+                                aria-pressed={isSelectedTopic}
+                                onClick={() => onSelectTopic(topic)}
+                              >
+                                {cell.getValue<string>()}
+                              </Button>
+                            </th>
                           );
-                        })}
-                      </tr>
-                    );
-                  })}
-            </tbody>
-          </DataTable>
+                        }
+
+                        const paragraph = index - 1;
+                        const unit = paragraphs[paragraph];
+                        const side = unit?.is_left ? "l" : "r";
+                        const paraContent = `${is_non_local ? side : side.toUpperCase()}${unit?.is_topic_sent ? "" : "*"}`;
+                        return (
+                          <td
+                            key={cell.id}
+                            className={classNames(
+                              "p-0 text-center",
+                              selected?.paragraph === paragraph &&
+                                "bg-highlight"
+                            )}
+                          >
+                            {unit && (
+                              <Button
+                                type="button"
+                                variant="icon"
+                                title={paraContent}
+                                className={paraIconClass}
+                                onClick={() => onSelectCell(topic, paragraph)}
+                              >
+                                <IndicatorIcon unit={unit} />
+                              </Button>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <div className="alert alert-info">
             {t("organization.coherence.null")}

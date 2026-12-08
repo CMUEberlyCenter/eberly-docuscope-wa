@@ -15,7 +15,7 @@ export const ToolContainer: FC<ToolContainerProps> = ({
     {...props}
     className={classNames(
       className,
-      "container-fluid d-flex flex-column flex-grow-1 overflow-auto"
+      "container-fluid tw:flex tw:flex-col tw:grow tw:overflow-auto tw:mx-auto"
     )}
   >
     {children}
