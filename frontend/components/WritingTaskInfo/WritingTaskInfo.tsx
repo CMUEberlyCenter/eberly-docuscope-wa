@@ -17,7 +17,7 @@ export const WritingTaskInfo: FC<WritingTaskInfoProps> = ({
   <Translation>
     {(t) => (
       <div
-        className={`border rounded p-3 ${className} w-100 mh-100 overflow-auto`}
+        className={`border rounded p-3 ${className} tw:w-full mh-100 tw:overflow-auto`}
         {...props}
       >
         <h4>{task?.info.name ?? t("select_task.null")}</h4>

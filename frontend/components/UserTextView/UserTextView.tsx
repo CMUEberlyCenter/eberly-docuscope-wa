@@ -22,11 +22,11 @@ export const UserTextView: FC<UserTextViewProps> = ({
   const showPicker = usePicker();
 
   const { t } = useTranslation();
-  const cl = classNames(className, "d-flex flex-column");
+  const cl = classNames(className, "tw:flex tw:flex-col");
   return (
     <main className={cl} {...props}>
       <header
-        className="d-flex justify-content-between align-items-center border rounded-top bg-light px-3"
+        className="tw:flex tw:justify-between tw:items-center border rounded-top bg-light px-3"
         style={{ height: 48 }}
       >
         <ButtonGroup>
@@ -46,7 +46,7 @@ export const UserTextView: FC<UserTextViewProps> = ({
         <TaskViewerButton />
         <UneditableIcon />
       </header>
-      <UserText className="overflow-auto border-top flex-grow-1" />
+      <UserText className="tw:overflow-auto border-top tw:grow" />
     </main>
   );
 };

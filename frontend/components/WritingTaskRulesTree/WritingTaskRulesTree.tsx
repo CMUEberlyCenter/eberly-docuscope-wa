@@ -60,12 +60,12 @@ export const WritingTaskRulesTree: FC<RuleTreeProps> = ({
   }, [select, selected]);
   const cn = classnames(
     className,
-    "d-flex flex-row align-items-stretch gap-3 position-relative"
+    "tw:flex tw:flex-row tw:items-stretch tw:gap-3 position-relative"
   );
   const id = useId();
   return (
     <div {...props} className={cn}>
-      <div className="d-flex flex-column align-items-start writing-task-tree h-0 w-100 overflow-auto">
+      <div className="tw:flex tw:flex-col tw:items-start writing-task-tree h-0 tw:w-full tw:overflow-auto">
         {includeTitle && <WritingTaskTitle task={writingTask} />}
         {writingTask?.rules.rules.map((rule) => (
           <div key={`${id}-${rule.name}`} aria-expanded="true">
@@ -88,17 +88,17 @@ export const WritingTaskRulesTree: FC<RuleTreeProps> = ({
                 <i className="fa-solid fa-caret-down flex-shrink-0"></i>
               </Button>
               {leafOnly || !rule.description ? (
-                <div className="fw-bold flex-grow-1 outline-section text-nowrap">
+                <div className="tw:font-bold tw:grow outline-section tw:text-nowrap">
                   {rule.name}
                 </div>
               ) : (
                 <Button
-                  className="py-0 ps-1 text-start text-nowrap"
+                  className="py-0 ps-1 tw:text-start tw:text-nowrap"
                   variant="none"
                   active={selected === rule}
                   onClick={() => onSelect(rule)}
                 >
-                  <span className="outline-section fw-bold">{rule.name}</span>
+                  <span className="outline-section tw:font-bold">{rule.name}</span>
                 </Button>
               )}
             </ButtonGroup>
@@ -113,7 +113,7 @@ export const WritingTaskRulesTree: FC<RuleTreeProps> = ({
                     <Button
                       variant="none"
                       active={selected === cluster}
-                      className="py-0 text-nowrap text-start"
+                      className="py-0 tw:text-nowrap tw:text-start"
                       onClick={() => {
                         onSelectLeaf(cluster);
                       }}
@@ -128,7 +128,7 @@ export const WritingTaskRulesTree: FC<RuleTreeProps> = ({
         ))}
       </div>
       <div
-        className={`container-fluid rounded ${detailsClassName} p-3 h-0 w-100 overflow-auto`}
+        className={`container-fluid rounded ${detailsClassName} p-3 h-0 tw:w-full tw:overflow-auto`}
       >
         {!selected && (
           <>

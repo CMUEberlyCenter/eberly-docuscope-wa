@@ -5,6 +5,6 @@ import { CopyTaskToClipboardButton } from "./CopyTaskToClipboard";
 describe("CopyTaskToClipboardButton", () => {
   test("render", async () => {
     render(<CopyTaskToClipboardButton task={null} includeDetails={false} />);
-    expect(screen.getByText("clipboard")).toBeInTheDocument();
+    expect(screen.getByText("clipboard")).toBeTruthy();
   });
 });

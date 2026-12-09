@@ -10,7 +10,7 @@ type Props = {
 };
 export const ToolHeader: FC<Props> = ({ title, instructionsKey }) => (
   <header>
-    <h4 className="text-primary fw-bold">{title}</h4>
+    <h4 className="text-primary tw:font-bold">{title}</h4>
     <Translation ns="instructions">
       {(t) => <FadeContent role="note" htmlContent={t(instructionsKey)} />}
     </Translation>

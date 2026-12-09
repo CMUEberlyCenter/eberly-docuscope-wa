@@ -90,17 +90,18 @@ export const TextToSpeech: FC<{
         <ButtonGroup>
           <Button
             variant="primary"
+            className="tw:no-wrap"
             onClick={handlePlay}
             title={state === "paused" ? "Resume" : "Play"}
           >
             <FontAwesomeIcon icon={state === "playing" ? faPause : faPlay} />
-            <span className="sr-only">
+            <span className="tw:sr-only">
               {state === "paused" ? "Resume" : "Play"}
             </span>
           </Button>
           <Button variant="primary" onClick={handleStop} title="Stop">
             <FontAwesomeIcon icon={faStop} />
-            <span className="sr-only">Stop</span>
+            <span className="tw:sr-only">Stop</span>
           </Button>
         </ButtonGroup>
       </Collapse>
@@ -109,17 +110,18 @@ export const TextToSpeech: FC<{
           handleStop();
           setOpen(!open);
         }}
+        title={open ? t("audio.hide") : t("audio.show")}
         variant={!open ? "icon" : "primary"}
       >
         {!open ? (
           <>
             <FontAwesomeIcon icon={faVolumeHigh} className="text-primary" />
-            <span className="sr-only visually-hidden">{t("audio.show")}</span>
+            <span className="tw:sr-only">{t("audio.show")}</span>
           </>
         ) : (
           <>
             <FontAwesomeIcon icon={faClose} />
-            <span className="sr-only visually-hidden">{t("audio.hide")}</span>
+            <span className="tw:sr-only">{t("audio.hide")}</span>
           </>
         )}
       </Button>

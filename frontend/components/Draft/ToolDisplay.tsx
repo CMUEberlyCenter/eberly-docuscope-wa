@@ -63,9 +63,9 @@ const ToolInput: FC<ToolProp> = ({ tool }) => {
   return (
     <Card as="section" className="mx-1">
       <Card.Body className="pb-0">
-        <header className="d-flex align-items-baseline">
+        <header className="tw:flex tw:items-baseline">
           <YourInputIcon style={{ height: "0.75em" }} />
-          <span className="ms-2 fw-bold">{t("tool.input")}</span>
+          <span className="ms-2 tw:font-bold">{t("tool.input")}</span>
         </header>
         {tool?.input.text.trim() ? (
           <FadeContent>
@@ -96,25 +96,26 @@ const ToolResponse: FC<ToolResponseProps> = ({
   ...props
 }) => {
   const { t } = useTranslation();
-  const cn = className ?? "d-flex flex-column flex-grow-1 px-1 m-2 pb-2";
+  const cn = className ?? "tw:flex tw:flex-col tw:grow px-1 m-2 pb-2";
   return (
     <section {...props} className={cn}>
-      <header className="d-flex align-items-baseline">
+      <header className="tw:flex tw:items-baseline">
         <AIResponseIcon
           className="text-body-tertiary"
           style={{ height: "0.8em" }}
         />
-        <span className="ms-2 fw-bold">{t("tool.output")}</span>
-        <ButtonToolbar className="ms-auto">
+        <span className="tw:ms-2 tw:font-bold">{t("tool.output")}</span>
+        <ButtonToolbar className="tw:ms-auto">
           {tool?.result && text && <TextToSpeech text={text} />}
           {tool?.result && regenerate && (
             <Button
               onClick={() => regenerate(tool)}
               variant="icon"
               className="text-primary"
+              title={t("tool.regenerate")}
             >
               <FontAwesomeIcon icon={faArrowsRotate} />
-              <span className="visually-hidden sr-only">
+              <span className="tw:sr-only">
                 {t("tool.regenerate")}
               </span>
             </Button>
@@ -162,12 +163,12 @@ const ToolPaste: FC<ToolPasteProps> = ({ text }) => {
     return null;
   }
   return (
-    <div className="d-flex">
+    <div className="tw:flex tw:flex-row">
       <Button
         variant="primary"
         disabled={!text}
         onClick={() => paste(text)}
-        className="me-auto mw-50 w-50"
+        className="tw:me-auto tw:min-w-1/2 tw:w-1/2"
       >
         {t("tool.paste")}
       </Button>

@@ -20,7 +20,7 @@ export const WritingTaskButton: FC<HTMLProps<HTMLDivElement>> = ({
 
   const cn = classNames(
     className,
-    "d-flex align-items-stretch flex-row justify-content-center gap-1"
+    "tw:flex tw:items-stretch tw:flex-row tw:justify-center tw:gap-1"
   );
 
   return (
@@ -29,7 +29,7 @@ export const WritingTaskButton: FC<HTMLProps<HTMLDivElement>> = ({
         <div className={cn} {...props}>
           {writingTask && (
             <>
-              <span className="text-muted align-self-center">
+              <span className="text-muted tw:self-center">
                 {t("editor.menu.task")}
               </span>
               <Button
@@ -49,7 +49,7 @@ export const WritingTaskButton: FC<HTMLProps<HTMLDivElement>> = ({
                   onClick={() => setShowSelect(true)}
                 >
                   <OutlineDrawerIcon height={24} />
-                  <span className="visually-hidden sr-only">
+                  <span className="tw:sr-only">
                     {t("select_task.title")}
                   </span>
                 </Button>

@@ -179,7 +179,7 @@ const Draft: FC<DraftToolCardProps> = ({ hasSelection }) => {
 
   return (
     <div className="tool-card tw:flex tw:flex-col tw:grow tw:overflow-hidden">
-      <div className="tw:flex justify-content-around">
+      <div className="tw:flex tw:justify-around">
         <ButtonToolbar className="mb-2 tw:mx-auto">
           {(settings?.notes2prose || settings?.notes2bullets) && (
             <ButtonGroup className="bg-white shadow-sm tools">

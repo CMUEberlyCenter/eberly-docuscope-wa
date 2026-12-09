@@ -13,12 +13,12 @@ export const NullTool: FC<HTMLProps<HTMLDivElement> & { text: string }> = ({
     {...props}
     className={classNames(
       className,
-      "container-fluid flex-grow-1 overflow-auto d-flex flex-column position-relative"
+      "container-fluid tw:grow tw:overflow-auto tw:flex tw:flex-col position-relative"
     )}
   >
     <Stack className="position-absolute top-50 start-50 translate-middle w-75">
       <ReviewIcon className="mx-auto text-primary md-icon" />
-      <span className="mx-auto text-center">{text}</span>
+      <span className="mx-auto tw:text-center">{text}</span>
     </Stack>
   </article>
 );
