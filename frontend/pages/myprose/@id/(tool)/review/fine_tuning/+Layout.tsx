@@ -31,7 +31,7 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   return (
-    <div className="tw:h-full tw:flex tw:flex-col tw:overflow-auto">
+    <>
       <FineTuningButtonToolbar
         activeTool={activeTool}
         onSelect={onSelect}
@@ -39,6 +39,6 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
         enabled={document?.trim() ? ["*"] : []}
       />
       {children}
-    </div>
+    </>
   );
 };

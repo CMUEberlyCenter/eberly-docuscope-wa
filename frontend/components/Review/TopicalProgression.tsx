@@ -128,15 +128,15 @@ const DotSolidCircle: FC<HTMLProps<HTMLSpanElement>> = ({
     {(t) => (
       <span
         {...props}
-        className={classNames("text-nowrap text-organization", className)}
+        className={classNames("tw:text-nowrap text-organization", className)}
         title={t("organization.legend.before_topic")}
         aria-description={t("organization.legend.dot_solid_circle")}
       >
         <i
-          className="fa-solid fa-circle"
-          style={{ fontSize: "0.3rem", transform: "translateY(-0.75rem)" }}
+          className="fa-solid fa-circle tw:text-[0.3rem]"
+          style={{ transform: "translateY(-0.75rem)" }}
         ></i>
-        <i className="fa-solid fa-circle" style={{ fontSize: "1rem" }}></i>
+        <i className="fa-solid fa-circle tw:text-[1rem]"></i>
       </span>
     )}
   </Translation>
@@ -144,7 +144,6 @@ const DotSolidCircle: FC<HTMLProps<HTMLSpanElement>> = ({
 
 /** Circle outline icon component. */
 const OutlineCircle: FC<HTMLProps<HTMLSpanElement>> = ({
-  style,
   className,
   ...props
 }) => (
@@ -153,10 +152,9 @@ const OutlineCircle: FC<HTMLProps<HTMLSpanElement>> = ({
       <i
         {...props}
         className={classNames(
-          "fa-regular fa-circle text-organization",
+          "fa-regular fa-circle text-organization tw:text-[1rem]",
           className
         )}
-        style={{ ...style, fontSize: "1rem" }}
         title={t("organization.legend.after_verb")}
         aria-description={t("organization.legend.empty_circle")}
       ></i>
@@ -173,15 +171,15 @@ const DotOutlineCircle: FC<HTMLProps<HTMLSpanElement>> = ({
     {(t) => (
       <span
         {...props}
-        className={classNames("text-nowrap text-organization", className)}
+        className={classNames("tw:text-nowrap text-organization", className)}
         title={t("organization.legend.after_topic")}
         aria-description={t("organization.legend.dot_outline_circle")}
       >
         <i
-          className="fa-solid fa-circle"
-          style={{ fontSize: "0.3rem", transform: "translateY(-0.75rem)" }}
+          className="fa-solid fa-circle tw:text-[0.3rem]"
+          style={{ transform: "translateY(-0.75rem)" }}
         ></i>
-        <i className="fa-regular fa-circle" style={{ fontSize: "1rem" }}></i>
+        <i className="fa-regular fa-circle tw:text-[1rem]"></i>
       </span>
     )}
   </Translation>
@@ -205,7 +203,7 @@ const Legend: FC<ContainerProps> = (props) => (
           </Col>
           <Col>
             <span
-              className="fake-btn border rounded border-primary text-center text-primary"
+              className="fake-btn tw:border tw:rounded tw:border-primary tw:text-center tw:text-primary"
               title={t("organization.legend.boxed_number")}
             >
               1
@@ -345,7 +343,7 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
                             <Button
                               type="button"
                               variant="none"
-                              className="tw:w-full text-start tw:font-bold"
+                              className="tw:w-full tw:text-start tw:font-bold"
                               onClick={column.getToggleSortingHandler()}
                             >
                               {t("organization.coherence.paragraphs")}{" "}
@@ -364,7 +362,11 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
                       const paragraph = index - 1;
                       const active = paragraph === selected?.paragraph;
                       return (
-                        <th key={id} scope="col" className="p-0 text-center">
+                        <th
+                          key={id}
+                          scope="col"
+                          className="tw:p-0 tw:text-center"
+                        >
                           <Button
                             type="button"
                             size="sm"
@@ -399,7 +401,7 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
                             <th key={cell.id} scope="row" className="p-0">
                               <Button
                                 type="button"
-                                className="tw:w-full tw:text-primary text-start"
+                                className="tw:w-full tw:text-primary tw:text-start"
                                 variant="none"
                                 active={isSelectedTopic}
                                 aria-pressed={isSelectedTopic}
@@ -418,11 +420,9 @@ export const TopicalProgression: FC<HTMLProps<HTMLDivElement>> = (props) => {
                         return (
                           <td
                             key={cell.id}
-                            className={classNames(
-                              "p-0 text-center",
-                              selected?.paragraph === paragraph &&
-                                "bg-highlight"
-                            )}
+                            className={classNames("tw:p-0 tw:text-center", {
+                              "bg-highlight": selected?.paragraph === paragraph,
+                            })}
                           >
                             {unit && (
                               <Button

@@ -14,6 +14,7 @@ import type {
 import type { TelefuncContext } from '#/lib/TelefuncContext.ts';
 import { equivalentWritingTasks, isEnabled } from '#/lib/WritingTask.ts';
 import { countPrompt } from '#/server/prometheus.ts';
+import { logger } from '../logger';
 import { doChat, reviewData } from './chat';
 import { findWritingTaskById, insertLog } from './mongo';
 import { doOnTopic } from './ontopic';
@@ -29,17 +30,16 @@ type ReviewProcessingContext = Pick<
   'session' | 'acceptLanguage'
 > & {
   signal: AbortSignal;
-  log?: typeof console.log;
 };
 
 /** Keep segmentation and cached analyses in sync with the submitted document. */
 async function prepareSessionDocument(
   document: string,
-  { session, acceptLanguage, log }: ReviewProcessingContext,
+  { session, acceptLanguage }: ReviewProcessingContext,
   tool: ReviewPrompt | 'term_matrix' | 'sentence_density'
 ) {
   if (session && document && document !== session.document) {
-    log?.(`Document changed, resetting session analysis.`);
+    logger.debug(`Document changed, resetting session analysis.`);
     session.segmented = undefined;
     session.document = document;
     session.analysis = [];
@@ -49,7 +49,7 @@ async function prepareSessionDocument(
     if (segmented.trim() === '') {
       throw new BadRequestError('Unable to segment document!');
     }
-    log?.(`Segmented document for ${tool}:`);
+    logger.debug(`Segmented document for ${tool}:`);
     session.segmented = segmented;
   }
 }
@@ -60,7 +60,7 @@ export async function processReview<T extends Analysis>(
   { document, writing_task }: ReviewInput,
   context: ReviewProcessingContext & { getUserId: () => string }
 ): Promise<{ input: string; analysis: T }> {
-  const { session, signal, log, getUserId } = context;
+  const { session, signal, getUserId } = context;
   if (!document || document.trim() === '') {
     throw new BadRequestError('Empty document!');
   }
@@ -74,7 +74,7 @@ export async function processReview<T extends Analysis>(
     throw new ForbiddenError(AccessDeniedReason.WRITING_TASK_DENY);
   }
   if (session && task && !equivalentWritingTasks(session?.writing_task, task)) {
-    log?.(
+    logger.debug(
       `Updating session writing task to ${task.info.id}, resetting analysis.`
     );
     session.writing_task = task;
@@ -85,10 +85,10 @@ export async function processReview<T extends Analysis>(
     ?.filter((a): a is T => a.tool === tool)
     .at(0);
   if (cached) {
-    log?.(`Returning cached analysis for ${tool}.`);
+    logger.debug(`Returning cached analysis for ${tool}.`);
     return { input: session?.segmented ?? '', analysis: cached };
   }
-  log?.(`No cached analysis for ${tool}, performing chat request.`);
+  logger.debug(`No cached analysis for ${tool}, performing chat request.`);
   const chat = await doChat<ReviewResponse>(
     tool,
     reviewData({
@@ -99,7 +99,7 @@ export async function processReview<T extends Analysis>(
     true,
     true
   );
-  log?.(`Received chat response for ${tool}:`, chat);
+  logger.debug(`Received chat response for ${tool}:`, chat);
   countPrompt(chat);
   if (signal.aborted) {
     throw new AbortError();
@@ -118,7 +118,7 @@ export async function processReview<T extends Analysis>(
     response: chat_response,
   } as T;
   if (session) {
-    log?.(`Storing analysis for ${tool} in session.`);
+    logger.debug(`Storing analysis for ${tool} in session.`);
     session.analysis = [...(session.analysis ?? []), analysis];
   }
   return { input: session?.segmented ?? '', analysis };

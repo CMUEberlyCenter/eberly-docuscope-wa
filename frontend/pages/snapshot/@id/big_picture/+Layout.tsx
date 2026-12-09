@@ -27,7 +27,7 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   return (
-    <div className="tw:h-full tw:flex tw:flex-col tw:overflow-auto">
+    <>
       <BigPictureButtonToolbar
         activeTool={activeTool}
         onSelect={onSelect}
@@ -35,6 +35,6 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
         enabled={tool_config}
       />
       {children}
-    </div>
+    </>
   );
 };

@@ -28,7 +28,7 @@ export const Page: FC = () => {
   };
 
   return (
-    <div className="tw:h-full tw:flex tw:flex-col tw:overflow-auto">
+    <>
       <BigPictureButtonToolbar
         activeTool={null}
         onSelect={onSelect}
@@ -36,6 +36,6 @@ export const Page: FC = () => {
         enabled={document?.trim() ? ["*"] : []}
       />
       <NullTool text={t("null.big_picture")} />
-    </div>
+    </>
   );
 };

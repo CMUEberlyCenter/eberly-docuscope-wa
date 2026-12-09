@@ -24,11 +24,8 @@ export async function onReview<T extends Analysis>(
   tool: ReviewPrompt,
   { document, writing_task, ltik }: ReviewData
 ) {
-  return runReview<T>(
-    tool,
-    { document, writing_task },
-    (context) => authorizeLtiReview(context, ltik),
-    (...args) => console.log(...args)
+  return runReview<T>(tool, { document, writing_task }, (context) =>
+    authorizeLtiReview(context, ltik)
   );
 }
 

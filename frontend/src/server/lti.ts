@@ -114,7 +114,6 @@ function initializeLTI(httpHandler: HttpHandler) {
       );
     }
     context.redirect(response, '/draft');
-    // Provider.redirect(res, '/index'); //'/index.html');
   });
   // Could be used to provide a custom response for invalid tokens
   // Provider.onInvalidToken(async (req: Request, res: Response) => {
@@ -128,8 +127,6 @@ function initializeLTI(httpHandler: HttpHandler) {
   provider.httpHandler.registerRoute(
     '/deeplink',
     [HttpMethod.Post],
-    // urlencoded({ extended: true }),
-    // TODO validate(checkSchema({})),
     async (request, response) => {
       if (!isDeepLinkingRequestDTO(request.body)) {
         throw new BadRequestError('Invalid request body.');
@@ -190,7 +187,6 @@ function initializeLTI(httpHandler: HttpHandler) {
         },
       ];
       const form = await context.deepLinking.createDeepLinkingForm(items);
-      // { message: 'Success' });
       response.html(form);
     }
   );
@@ -464,15 +460,18 @@ export const LtiMiddleware = ((provider: Provider) => {
     async (request, context, _runtime) => {
       const url = new URL(request.url);
       const ltik = url.searchParams.get('ltik') ?? undefined;
+      context.ltik = ltik;
+      context.provider = provider;
       try {
         const launchContext = ltik
           ? await provider.getLaunchContext(ltik)
           : undefined;
-        return { ...context, launchContext, ltik, provider };
+        context.launchContext = launchContext;
       } catch (err) {
         if (err instanceof LtijsError) {
           logger.error('Error retrieving launch context:', err);
-          return { ...context, launchContext: undefined, ltik, provider };
+          context.launchContext = undefined;
+          return;
         }
         throw err;
       }

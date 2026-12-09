@@ -11,6 +11,7 @@ import {
   processReview,
   type ReviewInput,
 } from './data/review';
+import { logger } from './logger';
 
 export type AuthorizeReview = (
   context: TelefuncContext
@@ -31,20 +32,19 @@ function reviewSignal(
 export async function runReview<T extends Analysis>(
   tool: ReviewPrompt,
   input: ReviewInput,
-  authorize: AuthorizeReview,
-  log?: typeof console.log
+  authorize: AuthorizeReview
 ) {
   if (!tool || !BasicReviewPrompts.includes(tool)) {
-    console.error(`Invalid tool provided: ${tool}`);
+    logger.error(`Invalid tool provided: ${tool}`);
     throw Abort();
   }
   const context = getContext<TelefuncContext>();
   if (!context.settings?.[tool]) {
-    console.error(`Tool ${tool} is not enabled in settings.`);
+    logger.error(`Tool ${tool} is not enabled in settings.`);
     throw Abort();
   }
   const signal = reviewSignal(context.onClose, () =>
-    log?.(`Aborting ${tool} request due to client disconnect.`)
+    logger.debug(`Aborting ${tool} request due to client disconnect.`)
   );
   try {
     const getUserId = await authorize(context);
@@ -53,7 +53,6 @@ export async function runReview<T extends Analysis>(
       acceptLanguage: context.acceptLanguage,
       signal,
       getUserId,
-      log,
     });
   } catch (error) {
     console.error(`Error in onReview for tool ${tool}:`, error);

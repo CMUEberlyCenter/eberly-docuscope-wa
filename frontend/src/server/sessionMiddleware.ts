@@ -10,12 +10,7 @@ export const sessionMiddleware = () => {
             'Express request and response objects are required for session middleware.'
           );
         }
-        // sessionMiddleware(runtime.express.req, runtime.express.res, (err) => {
-        // if (err) {
-        // throw err;
-        // }
         context.session = runtime.express.req.session;
-        // });
       }
     }) satisfies UniversalMiddleware,
     {

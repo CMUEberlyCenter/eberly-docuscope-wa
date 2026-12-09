@@ -27,7 +27,7 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   return (
-    <div className="h-100 d-flex flex-column overflow-auto">
+    <>
       <FineTuningButtonToolbar
         activeTool={activeTool}
         onSelect={onSelect}
@@ -35,6 +35,6 @@ export const Layout: FC<{ children: ReactNode }> = ({ children }) => {
         enabled={tool_config}
       />
       {children}
-    </div>
+    </>
   );
 };
